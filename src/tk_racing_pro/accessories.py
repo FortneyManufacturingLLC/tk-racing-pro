@@ -122,11 +122,11 @@ ACCESSORY_CATALOG: tuple[AccessorySpec, ...] = (
         "TK Racing Single/Triple Monitor Stand - Tony Kanaan Edition",
         "682564 / 682573 / 682565",
         "modelled (approx)",
-        "1410 x 1077 x 1250",
-        "All-4080 triple monitor stand: 850 mm feet, 805 mm upright spacing, "
-        "crossbar, THREE 4080 arms (650 centre forward + 2 x 580 at 20 deg outward at "
-        "the uprights) at 1020..1100 mm height, three 220 x 220 VESA 100/200 plates "
-        "with concave scallops; 1410 overall width, measured from the product photos.",
+        "1410 x 850 x 1250",
+        "All-4080 triple monitor stand: two 850 mm feet, two 80 x 40 uprights 1250 mm "
+        "tall (turned 90 deg), THREE collinear 4080 arms forming a 1410 mm horizontal "
+        "beam at Z = 1020..1100 (center 805 mm + two 302.5 mm side arms) and three "
+        "220 x 220 VESA 100/200 plates with concave scallops facing the driver.",
     ),
     AccessorySpec(
         "pc-shelf",
@@ -685,39 +685,36 @@ def build_monitor_stand(
     foot_length_mm: float = 850.0,
     foot_rear_y_mm: float = 1450.0,
     upright_y_mm: float = 1025.0,
-    center_arm_length_mm: float = 650.0,
-    side_arm_length_mm: float = 580.0,
-    side_arm_angle_deg: float = 20.0,
+    side_arm_length_mm: float = 302.5,
     plate_size_mm: float = 220.0,
+    plate_offset_mm: float = 595.0,
 ) -> Compound:
-    """TK Racing triple monitor stand, measured from the Elite Rig drawing.
+    """TK Racing triple monitor stand built from 4080 extrusions.
 
-    All members are 4080 extrusions.  World/assembly frame (X across, Y rear,
-    Z up), built around the rig centre X = 290:
+    Laid out from the Elite Rig product photos (front and 3/4 views) and the
+    dimension drawing.  World/assembly frame (X across, Y rear, Z up), around the
+    rig centre X = 290:
 
-    * two 850 mm feet on the floor from Y = 600 to 1450 at X = 290 +/- 402.5
-      (805 mm between feet centres, directly under the uprights), 80 mm wide x
-      40 mm tall;
-    * two uprights 1210 mm long from the foot top (Z = 40) to Z = 1250, 40 x 80
-      mm, at Y = 985..1065;
-    * one 805 mm crossbar between the uprights at arm height (Z = 1020..1100);
-    * THREE 4080 monitor arms, all at Z = 1020..1100, one per monitor:
-        - centre arm: 650 mm straight forward from the crossbar (Y 1025 -> 375);
-        - left and right arms: 580 mm each, pivoting at the uprights and swung
-          20 deg outward from forward (110 deg from the inward lateral line, as
-          dimensioned on the plan drawing);
-    * three 220 x 220 x 4 mm VESA plates on the arm ends, with VESA 100 x 100
-      and 200 x 200 hole squares and the product's concave side scallops, giving
-      the published 1410 mm overall width.
+    * two 850 mm feet on the floor from Y = 600 to 1450, 80 mm wide x 40 mm tall,
+      centred under the uprights (X = 290 +/- 402.5);
+    * two 4080 uprights 1210 mm long from the foot top (Z = 40) to Z = 1250,
+      turned so the 80 mm face is across X and the 40 mm face along Y;
+    * THREE 4080 arms forming one straight horizontal beam at Z = 1020..1100
+      (underside 1020), 40 mm deep x 80 mm tall, spanning 1410 mm overall:
+        - centre arm 805 mm long between the uprights,
+        - left and right arms 302.5 mm long, cantilevered outboard from the
+          uprights to X = 290 -/+ 705;
+    * three 220 x 220 x 4 mm VESA plates (VESA 100 and 200 hole squares, concave
+      side scallops) centred at X = 290, 290 -/+ 595 and mounted on the front face
+      of the arms facing the driver (-Y).
     """
     parts: list[Part] = []
-    s = math.sin(math.radians(side_arm_angle_deg))
-    c = math.cos(math.radians(side_arm_angle_deg))
+    half_span = plate_offset_mm + plate_size_mm / 2.0  # 705 mm -> 1410 overall
+    half_spacing = upright_spacing_mm / 2.0
 
-    # feet + uprights
+    # feet (4080 lying flat, 80 wide X x 40 tall Z x 850 long Y) and uprights
     for sx in (-1.0, 1.0):
-        xc = center_x_mm + sx * upright_spacing_mm / 2.0
-        # foot: 4080 lying flat, 80 wide X, 40 tall Z, 850 long Y from rear end
+        xc = center_x_mm + sx * half_spacing
         parts.append(
             _placed(
                 profile_4080(foot_length_mm),
@@ -725,60 +722,37 @@ def build_monitor_stand(
                 (1, 0, 0), (0, 0, 1), (0, -1, 0),
             )
         )
-        # upright: 40 (X) x 80 (Y) x (height - 40) from foot top to 1250
+        # upright turned 90 deg: 80 mm across X, 40 mm along Y
         parts.append(
             _placed(
                 profile_4080(height_mm - 40.0),
-                (xc - 20.0, upright_y_mm + 40.0, 40.0),
-                (0, -1, 0), (1, 0, 0), (0, 0, 1),
+                (xc - 40.0, upright_y_mm - 20.0, 40.0),
+                (1, 0, 0), (0, 1, 0), (0, 0, 1),
             )
         )
 
-    # crossbar between uprights, 4080: 80 tall Z, 40 deep Y, upright spacing long X
-    parts.append(
-        _placed(
-            profile_4080(upright_spacing_mm),
-            (center_x_mm - upright_spacing_mm / 2.0, upright_y_mm + 20.0, arm_z_mm - 40.0),
-            (0, 0, 1), (0, -1, 0), (1, 0, 0),
+    # three collinear 4080 arms: 40 deep (Y) x 80 tall (Z), running along X.
+    # Frame maps local x(80) -> +Z, local y(40) -> +Y, local z(length) -> -X.
+    def arm(x0: float, x1: float) -> Part:
+        return _placed(
+            profile_4080(x1 - x0),
+            (x1, upright_y_mm - 20.0, arm_z_mm - 40.0),
+            (0, 0, 1), (0, 1, 0), (-1, 0, 0),
         )
-    )
 
-    # centre arm: straight forward from Y = 1025 to 375
-    center_end = (center_x_mm, upright_y_mm - center_arm_length_mm)
-    parts.append(
-        _placed(
-            profile_4080(center_arm_length_mm),
-            (center_x_mm - 20.0, center_end[1], arm_z_mm - 40.0),
-            (0, 0, 1), (1, 0, 0), (0, 1, 0),
-        )
-    )
-    plate = _vesa_plate(plate_size_mm)
-    parts.append(
-        _placed(plate, (center_x_mm, center_end[1], arm_z_mm), (0, 0, 1), (-1, 0, 0), (0, -1, 0))
-    )
+    parts.append(arm(center_x_mm - half_spacing, center_x_mm + half_spacing))  # centre
+    parts.append(arm(center_x_mm - half_span, center_x_mm - half_spacing))  # left
+    parts.append(arm(center_x_mm + half_spacing, center_x_mm + half_span))  # right
 
-    # side arms: 580 long, 20 deg outward from forward, pivoting at the uprights
-    for sx in (-1.0, 1.0):
-        dx, dy = sx * s, -c
-        px, py = center_x_mm + sx * upright_spacing_mm / 2.0, upright_y_mm
-        ey = (dy, -dx, 0.0)
-        ox = px - ey[0] * 20.0
-        oy = py - ey[1] * 20.0
+    # three VESA plates on the front face of the arms, facing -Y
+    front_y = upright_y_mm - 20.0 - 2.0  # beam front face (Y = 1005) + plate half
+    for dx in (-plate_offset_mm, 0.0, plate_offset_mm):
+        plate = _vesa_plate(plate_size_mm)
         parts.append(
             _placed(
-                profile_4080(side_arm_length_mm),
-                (ox, oy, arm_z_mm - 40.0),
-                (0, 0, 1), ey, (dx, dy, 0.0),
-            )
-        )
-        ex_end = px + dx * side_arm_length_mm
-        ey_end = py + dy * side_arm_length_mm
-        side_plate = _vesa_plate(plate_size_mm)
-        parts.append(
-            _placed(
-                side_plate,
-                (ex_end, ey_end, arm_z_mm),
-                (0, 0, 1), ey, (dx, dy, 0.0),
+                plate,
+                (center_x_mm + dx, front_y - 2.0, arm_z_mm),
+                (1, 0, 0), (0, 0, 1), (0, -1, 0),
             )
         )
 

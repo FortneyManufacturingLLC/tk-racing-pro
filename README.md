@@ -166,7 +166,7 @@ into approximate parametric blockouts (clearly marked *not for fabrication*):
 | `build_phone_holder()` | Phone Holder (682568) | estimated 150 x 85 mm |
 | `build_wheel_mount_plate()` | Pro Rig wheel mount plate | pixel-measured 580 x 160 mm, 210 mm top, 90 mm shoulder, Ø110 bore |
 | `build_bottom_mount_wheel_deck()` | Bottom Mount Wheel Deck (682571) | estimated 440 x 140 mm plate |
-| `build_monitor_stand()` | Elite Rig triple monitor stand (all 4080) | feet 2 x 4080 x 850; uprights 4080 to 1250 spaced 805 mm; crossbar + THREE 4080 arms (650 centre forward; 2 x 580 pivoting at the uprights 20 deg outward); arm underside 1020; three 220 x 220 VESA 100/200 plates with concave scallops; 1410 overall |
+| `build_monitor_stand()` | Elite Rig triple monitor stand (all 4080) | feet 2 x 4080 x 850; uprights 4080 x 1250 turned 90 deg (80 mm face across X), 805 mm apart; THREE collinear 4080 arms at Z 1020..1100 forming a 1410 mm horizontal beam (805 mm centre + two 302.5 mm side arms); three 220 x 220 VESA 100/200 plates facing the driver |
 | `build_uprights()` | Pro Rig uprights (pair) | 2 x 4080 x 760, rear face 570 mm from rear, overall width 660 mm |
 | `build_side_arm()` | Side mount / wheel mount support | 4080 x 600 beam at Z centre 313 + 4040 x 153 leg + top plate |
 | `build_seat_rails()` | Seat bracket rails + pull handle | 2 x 4040 x 500 rails from the front end + brackets + U handle |
