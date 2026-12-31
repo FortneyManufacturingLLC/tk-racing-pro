@@ -1,0 +1,32 @@
+[
+  {
+    "material": "Aluminium 6005A-T61 / 6105-T5 T-slot extrusion",
+    "part": "extrusion-40120-1450",
+    "quantity": 2
+  },
+  {
+    "material": "Aluminium 6005A-T61 / 6105-T5 T-slot extrusion",
+    "part": "extrusion-40120-500",
+    "quantity": 3
+  },
+  {
+    "material": "Aluminium 6005A-T61 / 6105-T5 T-slot extrusion",
+    "part": "extrusion-4040-580",
+    "quantity": 2
+  },
+  {
+    "material": "Aluminium 6061-T6, 6.35 mm plate",
+    "part": "plate-mount",
+    "quantity": 2
+  },
+  {
+    "material": "Aluminium 6061-T6, 10 mm plate",
+    "part": "plate-side",
+    "quantity": 2
+  },
+  {
+    "material": "Aluminium 6061-T6, 10 mm plate",
+    "part": "plate-top",
+    "quantity": 1
+  }
+]

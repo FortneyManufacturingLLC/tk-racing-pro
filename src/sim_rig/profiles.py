@@ -1,0 +1,97 @@
+# SPDX-License-Identifier: CERN-OHL-S-2.0
+"""Reusable 40-series T-slot extrusion builders with arbitrary cut lengths.
+
+Three profiles are available:
+
+* ``profile_4040(length_mm)``  - 4-slot square section, 38.6926 mm across
+* ``profile_4080(length_mm)``  - 6-slot section, 80 mm x 40 mm
+* ``profile_40120(length_mm)`` - 8-slot section, 120 mm x 40 mm
+
+Every builder returns a ``build123d`` Part whose local frame is: cross-section in
+the XY plane with its lower-left corner at the origin (X = section width, Y =
+section height), extruded along +Z from ``z = 0`` to ``z = length_mm``.  Any
+positive length is accepted; cut the member to the length the rig needs.
+
+The 2-D sections live in :mod:`sim_rig.profile_sections` (measured from the
+Fusion reference, or synthesised from the same 40-series family for the 4080).
+"""
+from __future__ import annotations
+
+from functools import cache
+
+from build123d import Edge, Face, Location, Part, Plane, Wire, extrude
+
+from .params import PROFILES, ProfileSpec
+from .profile_sections import SECTIONS, Loop
+
+
+def _wire_from_loop(loop: Loop) -> Wire:
+    edges: list[Edge] = []
+    for seg in loop:
+        kind = seg[0]
+        if kind == "L":
+            edges.append(Edge.make_line((seg[1], seg[2], 0), (seg[3], seg[4], 0)))
+        elif kind == "A":
+            edges.append(
+                Edge.make_three_point_arc(
+                    (seg[1], seg[2], 0), (seg[3], seg[4], 0), (seg[5], seg[6], 0)
+                )
+            )
+        elif kind == "C":
+            edges.append(Edge.make_circle(seg[3], Plane(origin=(seg[1], seg[2], 0))))
+        else:  # pragma: no cover - data guard
+            raise ValueError(f"unknown section segment {kind!r}")
+    return Wire(edges)
+
+
+@cache
+def section_face(profile: str) -> Face:
+    """Return a copy of the profile's 2-D cross-section in the XY plane.
+
+    The section is translated so its bounding box starts at the origin; the
+    returned Face is cached and must not be mutated by callers.
+    """
+    if profile not in SECTIONS:
+        raise KeyError(f"unknown profile {profile!r}; choose from {sorted(SECTIONS)}")
+    loops = SECTIONS[profile]
+    face = Face(_wire_from_loop(loops[0]), [_wire_from_loop(loop) for loop in loops[1:]])
+    bb = face.bounding_box()
+    return face.moved(Location((-bb.min.X, -bb.min.Y, 0.0)))
+
+
+def extrude_profile(profile: str, length_mm: float) -> Part:
+    """Extrude the named profile to ``length_mm`` along +Z (local frame)."""
+    if length_mm <= 0:
+        raise ValueError(f"length_mm must be positive, got {length_mm}")
+    return extrude(section_face(profile), amount=float(length_mm))
+
+
+def profile_4040(length_mm: float) -> Part:
+    """4040 4-slot extrusion, 38.6926 mm square section x ``length_mm`` long."""
+    return extrude_profile("4040", length_mm)
+
+
+def profile_4080(length_mm: float) -> Part:
+    """4080 6-slot extrusion, 80 mm x 40 mm section x ``length_mm`` long."""
+    return extrude_profile("4080", length_mm)
+
+
+def profile_40120(length_mm: float) -> Part:
+    """40120 8-slot extrusion, 120 mm x 40 mm section x ``length_mm`` long."""
+    return extrude_profile("40120", length_mm)
+
+
+def profile_spec(profile: str) -> ProfileSpec:
+    """Return the :class:`~sim_rig.params.ProfileSpec` for ``profile``."""
+    return PROFILES[profile]
+
+
+__all__ = [
+    "PROFILES",
+    "extrude_profile",
+    "profile_4040",
+    "profile_4080",
+    "profile_40120",
+    "profile_spec",
+    "section_face",
+]
