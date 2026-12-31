@@ -14,4 +14,4 @@ jobs:
   cad:
     uses: FortneyManufacturingLLC/fortney-cad/.github/workflows/cad-ci.yml@v0.1.4
     with:
-      build-command: uv run python -m sim_rig.export
+      build-command: uv run python -m tk_racing_pro.export

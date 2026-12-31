@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""Regenerate the committed CAD exports for the Fortney Sim Rig.
+"""Regenerate the committed CAD exports for the TK Racing Pro.
 
 Run from the repository root:
 
-    uv run python -m sim_rig.export
+    uv run python -m tk_racing_pro.export
 
 Writes the 1:1 assembly STEP, one STEP per unique part, ``metrics.json`` and
 ``bom.json`` under ``exports/``.  The reusable CAD workflow reruns this and fails
@@ -34,8 +34,8 @@ def main() -> int:
     PARTS.mkdir(parents=True, exist_ok=True)
 
     assembly = build_assembly(params)
-    export_step(assembly, EXPORTS / "sim-rig.step")
-    print(f"wrote exports/sim-rig.step ({len(assembly.solids())} solids)")
+    export_step(assembly, EXPORTS / "tk-racing-pro.step")
+    print(f"wrote exports/tk-racing-pro.step ({len(assembly.solids())} solids)")
 
     parts = build_parts(params)
     part_metrics: dict[str, dict] = {}

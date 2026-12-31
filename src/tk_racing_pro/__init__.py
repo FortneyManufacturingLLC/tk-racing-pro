@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: CERN-OHL-S-2.0
-"""Fortney Sim Rig parametric CAD."""
+"""TK Racing Pro parametric CAD."""
 from .model import (
     DEFAULT_VARIANT,
     RigInstance,

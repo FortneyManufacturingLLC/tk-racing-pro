@@ -1,28 +1,35 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 
-# Fortney Sim Rig
+# TK Racing Pro — open-source reference CAD
 
 <p align="center">
-  <img src="docs/images/rig-iso.png" alt="Fortney Sim Rig racing simulator chassis rebuilt in build123d: 40-series aluminium extrusion frame with a wheel deck on the rear half" width="920">
+  <img src="docs/images/rig-iso.png" alt="TK Racing Pro sim rig cockpit rebuilt as a parametric build123d model: 40-series aluminium extrusion frame with a wheel deck on the rear half" width="920">
 </p>
 
 <p align="center">
   <a href="https://github.com/gumyr/build123d"><img alt="CAD: build123d" src="https://img.shields.io/badge/CAD-build123d-19457D?style=flat-square&labelColor=BCC4CC"></a>
   <a href="https://github.com/FortneyManufacturingLLC/fortney-cad"><img alt="Toolkit: fortney-cad v0.1.4" src="https://img.shields.io/badge/toolkit-fortney--cad%20v0.1.4-19457D?style=flat-square&labelColor=BCC4CC"></a>
   <img alt="Bodies: 12 (7 extrusions, 5 plates)" src="https://img.shields.io/badge/bodies-12%20(7%20extrusions%20%2B%205%20plates)-19457D?style=flat-square&labelColor=BCC4CC">
-  <img alt="1:1 to Fusion 360 reference" src="https://img.shields.io/badge/match-Fusion%20V1.0%201%3A1-2F855A?style=flat-square&labelColor=BCC4CC">
+  <img alt="1:1 to Fusion 360 capture" src="https://img.shields.io/badge/match-Fusion%201%3A1-2F855A?style=flat-square&labelColor=BCC4CC">
   <a href="LICENSE"><img alt="License: CERN-OHL-S-2.0" src="https://img.shields.io/badge/license-CERN--OHL--S--2.0-2F855A?style=flat-square&labelColor=BCC4CC"></a>
 </p>
 
-Parametric CAD for the **Fortney Sim Rig** racing simulator chassis, written in Python with
-[build123d](https://build123d.readthedocs.io/) on the shared
-[`fortney-cad`](https://github.com/FortneyManufacturingLLC/fortney-cad) toolkit.
+> **Unofficial community reference.** This repository is an independent, open-source
+> parametric reference CAD reconstruction of the **TK Racing Pro** simulator cockpit.
+> It is not affiliated with, sponsored by or endorsed by TK Racing. "TK Racing",
+> "TK Racing Pro" and related marks belong to their respective owner and are used only
+> to identify the product this project documents. See [`TRADEMARKS.md`](TRADEMARKS.md).
 
-The whole chassis is six unique aluminium parts, twelve bodies when assembled (seven
-40-series T-slot extrusions and five plates in three designs). Every dimension is data in
-[`params.py`](src/sim_rig/params.py); every body is generated from code; no STEP geometry is
-imported by the model. The generated rig reproduces the original Fusion 360 design
-(`reference/fusion-v1.0/Sim Rig.step`) 1:1: see [1:1 fidelity](#11-fidelity).
+This is a **reference model**: the frame, plates and hardware-free assembly of the
+TK Racing Pro cockpit, written in Python with [build123d](https://build123d.readthedocs.io/)
+on the shared [`fortney-cad`](https://github.com/FortneyManufacturingLLC/fortney-cad)
+toolkit. It reproduces our Fusion 360 design capture
+([`reference/fusion-v1.0/Sim Rig.step`](reference/fusion-v1.0)) 1:1 - twelve aluminium
+bodies (seven 40-series T-slot extrusions and five plates in three designs).
+
+The model is a reference/measurement baseline, not a product. Fortney's own modifications
+to this rig live in the separate [`sim-rig`](https://github.com/FortneyManufacturingLLC/sim-rig)
+repository, which builds on this reference.
 
 ## What is in the rig
 
@@ -47,7 +54,7 @@ Total assembly volume: **11,481,678.47 mm³** (12 solids).
 - **Mount plates** - one `plate-mount` horizontal inside the deck (X = 230.55..349.45,
   Y = 1195.7..1350, Z = 143.65..150) and one vertical on the inner face of the left rail
   (X = 40..46.35, Y = 53.67..172.57, Z = -34.3..120).
-- No fasteners, brackets or T-nuts are modelled, matching the Fusion reference.
+- No fasteners, brackets or T-nuts are modelled, matching the Fusion capture.
 
 The wheel deck's "3 plates, 2 types" are the two `plate-side` plates and the single
 `plate-top` plate; the two `plate-mount` bodies are a third plate design (same part in two
@@ -55,11 +62,11 @@ orientations). All three plate designs are redrawn here.
 
 ## Reusable extrusion profiles
 
-[`profiles.py`](src/sim_rig/profiles.py) provides three 40-series T-slot profiles with any
-cut length:
+[`profiles.py`](src/tk_racing_pro/profiles.py) provides three 40-series T-slot profiles with
+any cut length:
 
 ```python
-from sim_rig.profiles import profile_4040, profile_4080, profile_40120
+from tk_racing_pro.profiles import profile_4040, profile_4080, profile_40120
 
 leg   = profile_4040(580)     # 38.693 mm square section, 580 mm long
 beam  = profile_4080(1000)    # 80 x 40 mm, 1000 mm long
@@ -77,22 +84,32 @@ the cached 2-D cross-section.
 | `4080` | 80 x 40 | 6 | 1,262.264889 | No - spare member for extensions |
 | `40120` | 120 x 40 | 8 | 1,858.385596 | Yes - 2 rails + 3 crossmembers |
 
-Notes on the vendor sections, measured from the Fusion reference:
+### Why the "4040" is not 40 x 40
 
-- The base-frame rails are **40 x 120** (three 40 mm modules, eight open T-slots), not 4080.
-  The reference contains no 4080 body at all.
-- The part called `4040` in the design measures **38.6926 mm** across, with 2° drop-lock
-  outer faces. The builder matches that exact vendor cross-section, not a rounded 40 mm.
-- The 4040 and 40120 cross-sections (including the small drop-lock detents) are stored as
-  data in [`profile_sections.py`](src/sim_rig/profile_sections.py), traced from the
-  reference bodies and extruded by code. The 4080 section is synthesised as the two-module
-  member of the same 40120 family (slots every 40 mm, one internal lattice cavity, two
-  centre bores, four corner cavities).
+The `4040` body in the Fusion capture (the McMaster-Carr T-slot framing model imported into
+the design) measures **38.6926 mm** across, not 40 mm. It is the same 40-series geometry as
+the `40120` module uniformly scaled by 0.96731: every feature including the T-slot throat
+(7.862 mm instead of 8.128 mm) and the 2° drop-lock outer faces is 3.27 % smaller. The
+builder reproduces that measured section because this repository is a 1:1 reference of the
+captured design.
+
+Consequences if you are buying real extrusion for a build:
+
+- The base-frame rails are **40 x 120** (eight open T-slots, three 40 mm modules), not 4080.
+  The capture contains no 4080 body at all; the `4080` builder is provided for extensions
+  and is synthesised as the two-module member of the same family.
+- The two 4040 crossbars under the wheel deck fit the captured 38.693 mm section. If you
+  swap in standard 40 mm or 1-1/2" stock, check clearances and update the profile.
+
+The 4040 and 40120 cross-sections are stored as data in
+[`profile_sections.py`](src/tk_racing_pro/profile_sections.py), traced from the reference
+bodies and extruded by code. The 4080 section is synthesised from the 40120 family pattern
+(slots every 40 mm, one internal lattice cavity, two centre bores, four corner cavities).
 
 ## Plates
 
-[`plates.py`](src/sim_rig/plates.py) builds each unique plate in local coordinates (outline
-in XY from the origin, thickness along +Z):
+[`plates.py`](src/tk_racing_pro/plates.py) builds each unique plate in local coordinates
+(outline in XY from the origin, thickness along +Z):
 
 - `build_mount_plate()` - 118.9 x 154.3 x 6.35 mm rounded plate (R15 corners), 6 x Ø6.35
   holes. 2 off.
@@ -106,9 +123,9 @@ in XY from the origin, thickness along +Z):
 
 ## 1:1 fidelity
 
-`reference/fusion-v1.0/Sim Rig.step` is the untouched Fusion 360 export. The test suite
-imports it and compares all twelve generated bodies one-for-one with the twelve reference
-bodies (`tests/test_reference.py`):
+`reference/fusion-v1.0/Sim Rig.step` is the untouched Fusion 360 export of the capture. The
+test suite imports it and compares all twelve generated bodies one-for-one with the twelve
+reference bodies (`tests/test_reference.py`):
 
 | Check | Result |
 |---|---|
@@ -132,28 +149,28 @@ Requires [uv](https://docs.astral.sh/uv/) and Python 3.11+ (3.13 recommended).
 ```powershell
 uv sync
 uv run pytest -q
-uv run python -m sim_rig.export
+uv run python -m tk_racing_pro.export
 ```
 
 `exports/` is committed: the `CAD` workflow reruns the export and fails if the committed
 STEP or JSON files are stale.
 
 ```python
-from sim_rig import build_assembly, build_instances, profile_4040
+from tk_racing_pro import build_assembly, build_instances, profile_4040
 
 rig = build_assembly()             # 12-solid Compound in the Fusion reference frame
 bodies = build_instances()         # placed bodies with names and part keys
 spare = profile_4040(1234.5)       # any length, local frame
 ```
 
-The assembly frame matches the Fusion file: +X across the rig, +Y from the pedal end to the
-wheel-deck end, +Z up, origin at the front-left-bottom corner of the base frame.
+The assembly frame matches the Fusion capture: +X across the rig, +Y from the pedal end to
+the wheel-deck end, +Z up, origin at the front-left-bottom corner of the base frame.
 
 ## Exports
 
 | File | What it is |
 |---|---|
-| `exports/sim-rig.step` | Complete 12-body rig assembly |
+| `exports/tk-racing-pro.step` | Complete 12-body rig assembly |
 | `exports/parts/<part-key>.step` | One STEP per unique part (six files) |
 | `exports/metrics.json` | Volume, area, bounding box and solid count for the assembly and each part |
 | `exports/bom.json` | Bill of materials with quantities and materials |
@@ -162,41 +179,41 @@ wheel-deck end, +Z up, origin at the front-left-bottom corner of the base frame.
 
 | Path | What it is |
 |---|---|
-| `src/sim_rig/params.py` | Every dimension as data: profiles, plates, layout, BOM materials |
-| `src/sim_rig/profiles.py` | Reusable 4040 / 4080 / 40120 extrusion builders |
-| `src/sim_rig/profile_sections.py` | Measured 2-D cross-sections of the vendor profiles |
-| `src/sim_rig/plates.py` | The three aluminium plate builders |
-| `src/sim_rig/model.py` | Placement of all twelve bodies + BOM |
-| `src/sim_rig/export.py` | Regenerates `exports/` (STEP, metrics, BOM) |
+| `src/tk_racing_pro/params.py` | Every dimension as data: profiles, plates, layout, BOM materials |
+| `src/tk_racing_pro/profiles.py` | Reusable 4040 / 4080 / 40120 extrusion builders |
+| `src/tk_racing_pro/profile_sections.py` | Measured 2-D cross-sections of the vendor profiles |
+| `src/tk_racing_pro/plates.py` | The three aluminium plate builders |
+| `src/tk_racing_pro/model.py` | Placement of all twelve bodies + BOM |
+| `src/tk_racing_pro/export.py` | Regenerates `exports/` (STEP, metrics, BOM) |
 | `tests/` | Profile, plate, assembly and 1:1 reference regression tests |
-| `reference/fusion-v1.0/Sim Rig.step` | Untouched Fusion 360 design capture (verification fixture only) |
+| `reference/fusion-v1.0/Sim Rig.step` | Untouched Fusion 360 capture (verification fixture only) |
 | `docs/images/` | Rendered views of the generated assembly |
 | `exports/` | Generated deliverables |
 
-## Customising
+## Customising and reuse
 
-- Change a dimension for everyone: edit the matching dataclass in
-  [`params.py`](src/sim_rig/params.py) (for example `SidePlateParams` or the rails'
-  `RigParams`). New rig layouts go in `VARIANTS`.
-- Call a profile or plate builder directly with your own parameters, e.g.
-  `profile_4080(750)` or `build_side_plate(SidePlateParams(thickness_mm=12.0))`.
-- After a parameter change run `uv run python -m sim_rig.export` and commit the regenerated
-  `exports/`, then `uv run pytest -q`.
-
-If the profiles or plates start being used by a second Fortney product, promote the
-reusable builders into [`fortney-cad`](https://github.com/FortneyManufacturingLLC/fortney-cad)
-per house style and pin the new tag here.
+- Change a dimension: edit the matching dataclass in
+  [`params.py`](src/tk_racing_pro/params.py), then run
+  `uv run python -m tk_racing_pro.export` and commit the regenerated `exports/`.
+- Call a profile or plate builder directly, e.g. `profile_4080(750)` or
+  `build_side_plate(SidePlateParams(thickness_mm=12.0))`.
+- Downstream product repositories (such as `sim-rig`) should treat this repository as the
+  baseline reference and record which tag/commit they are based on.
 
 ## Licensing
 
 Mixed-license repository following Fortney Manufacturing LLC policy:
 
-- Hardware designs and CAD outputs (`exports/`, geometry source `profile_sections.py`,
-  `profiles.py`, `plates.py`, `model.py`, `params.py`, reference CAD):
-  **CERN-OHL-S-2.0** (`LICENSE`, `LICENSES/CERN-OHL-S-2.0.txt`)
+- Original CAD reconstruction and outputs (`exports/`, geometry source `profile_sections.py`,
+  `profiles.py`, `plates.py`, `model.py`, `params.py`, `reference/`): **CERN-OHL-S-2.0**
+  (`LICENSE`, `LICENSES/CERN-OHL-S-2.0.txt`). The underlying TK Racing Pro design is not
+  owned by Fortney Manufacturing LLC; see [`NOTICE`](NOTICE) and
+  [`COMMERCIAL_LICENSING.md`](COMMERCIAL_LICENSING.md).
 - Python software (`export.py`, tests, workflows): **GPL-3.0-only**
   (`LICENSES/GPL-3.0-only.txt`)
 - Documentation (`README.md`, policy documents, rendered images): **CC-BY-SA-4.0**
   (`LICENSES/CC-BY-SA-4.0.txt`)
 
-See [`NOTICE`](NOTICE) and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+See [`NOTICE`](NOTICE), [`TRADEMARKS.md`](TRADEMARKS.md),
+[`GOVERNANCE.md`](GOVERNANCE.md), [`CONTRIBUTING.md`](CONTRIBUTING.md),
+[`SECURITY.md`](SECURITY.md) and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

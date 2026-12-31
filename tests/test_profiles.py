@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from sim_rig.params import PROFILES
-from sim_rig.profiles import (
+from tk_racing_pro.params import PROFILES
+from tk_racing_pro.profiles import (
     extrude_profile,
     profile_4040,
     profile_4080,

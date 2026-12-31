@@ -1,13 +1,13 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""Assembly-level checks for the Fortney Sim Rig."""
+"""Assembly-level checks for the TK Racing Pro."""
 from __future__ import annotations
 
 from collections import Counter
 
 import pytest
 
-from sim_rig.model import bom, build_assembly, build_instances, build_parts
-from sim_rig.params import VARIANTS
+from tk_racing_pro.model import bom, build_assembly, build_instances, build_parts
+from tk_racing_pro.params import VARIANTS
 
 EXPECTED_QUANTITIES = {
     "extrusion-40120-1450": 2,

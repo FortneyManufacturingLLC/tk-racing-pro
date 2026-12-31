@@ -15,7 +15,7 @@ reference ``reference/fusion-v1.0/Sim Rig.step`` (1:1 rebuild).  The profiles ar
 "40 series" 2-degree drop-lock extrusions; the 4040 body in the reference measures
 38.6926 mm across (38.693 mm nominal), while the 40120 body measures
 40.00 mm x 120.00 mm.  Sections are millimetres, measured precision
-0.001 um, and are extruded along local +Z by :mod:`sim_rig.profiles`.
+0.001 um, and are extruded along local +Z by :mod:`tk_racing_pro.profiles`.
 
 Reference section areas: 4040 = 617.899430 mm^2, 40120 = 1858.385596 mm^2.
 The 4080 section (1262.264889 mm^2) is synthesised as the 2-module member of

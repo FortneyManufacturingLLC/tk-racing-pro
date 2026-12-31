@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: CERN-OHL-S-2.0
-"""Fortney Sim Rig assembly geometry.
+"""TK Racing Pro assembly geometry.
 
 The rig is twelve bodies: seven 40-series aluminium extrusions, five aluminium
 plates (three unique designs) and nothing else.  :func:`build_assembly` returns

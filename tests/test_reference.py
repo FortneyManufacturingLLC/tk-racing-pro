@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 from build123d import import_step
 
-from sim_rig.model import build_assembly, build_instances
+from tk_racing_pro.model import build_assembly, build_instances
 
 ROOT = Path(__file__).resolve().parents[1]
 REFERENCE = ROOT / "reference" / "fusion-v1.0" / "Sim Rig.step"

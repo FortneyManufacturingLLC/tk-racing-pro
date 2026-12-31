@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: CERN-OHL-S-2.0
-"""Aluminium plate parts for the Fortney Sim Rig.
+"""Aluminium plate parts for the TK Racing Pro.
 
 Three unique plates make up the rig:
 
@@ -12,7 +12,7 @@ Three unique plates make up the rig:
 
 Each builder returns a Part in local coordinates: the plate's 2-D outline lies
 in XY with its bounding box starting at the origin, thickness extruded along +Z
-from 0 to ``thickness_mm``.  :mod:`sim_rig.model` locates the parts in the rig.
+from 0 to ``thickness_mm``.  :mod:`tk_racing_pro.model` locates the parts in the rig.
 """
 from __future__ import annotations
 

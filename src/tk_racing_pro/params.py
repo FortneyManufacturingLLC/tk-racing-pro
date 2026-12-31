@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: CERN-OHL-S-2.0
-"""Parameters for the Fortney Sim Rig.
+"""Parameters for the TK Racing Pro.
 
 Every dimension the geometry depends on lives here so a new rig configuration is
 an entry in ``VARIANTS``, not a second copy of the model.  Units are millimetres;

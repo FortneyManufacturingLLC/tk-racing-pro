@@ -12,7 +12,7 @@ the XY plane with its lower-left corner at the origin (X = section width, Y =
 section height), extruded along +Z from ``z = 0`` to ``z = length_mm``.  Any
 positive length is accepted; cut the member to the length the rig needs.
 
-The 2-D sections live in :mod:`sim_rig.profile_sections` (measured from the
+The 2-D sections live in :mod:`tk_racing_pro.profile_sections` (measured from the
 Fusion reference, or synthesised from the same 40-series family for the 4080).
 """
 from __future__ import annotations
@@ -82,7 +82,7 @@ def profile_40120(length_mm: float) -> Part:
 
 
 def profile_spec(profile: str) -> ProfileSpec:
-    """Return the :class:`~sim_rig.params.ProfileSpec` for ``profile``."""
+    """Return the :class:`~tk_racing_pro.params.ProfileSpec` for ``profile``."""
     return PROFILES[profile]
 
 

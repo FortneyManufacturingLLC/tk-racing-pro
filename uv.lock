@@ -1336,25 +1336,6 @@ wheels = [
 ]
 
 [[package]]
-name = "sim-rig"
-version = "0.1.0"
-source = { editable = "." }
-dependencies = [
-    { name = "fortney-cad" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "pytest" },
-]
-
-[package.metadata]
-requires-dist = [{ name = "fortney-cad", git = "https://github.com/FortneyManufacturingLLC/fortney-cad?rev=v0.1.4" }]
-
-[package.metadata.requires-dev]
-dev = [{ name = "pytest", specifier = ">=8" }]
-
-[[package]]
 name = "stack-data"
 version = "0.6.3"
 source = { registry = "https://pypi.org/simple" }
@@ -1439,6 +1420,25 @@ sdist = { url = "https://files.pythonhosted.org/packages/17/53/ee897f253ea609181
 wheels = [
     { url = "https://files.pythonhosted.org/packages/d5/ea/d2980e85afcc62e2a9c032c012009e3d50ec15f9b66ec1097463e65aa55e/threejs_materials-1.2.5-py3-none-any.whl", hash = "sha256:e622264388045fa35612b514ddaedecb213831c98aa0b140a101bbf3fdd527a6", size = 89793030, upload-time = "2026-10-15T12:19:24.219Z" },
 ]
+
+[[package]]
+name = "tk-racing-pro"
+version = "0.1.0"
+source = { editable = "." }
+dependencies = [
+    { name = "fortney-cad" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "fortney-cad", git = "https://github.com/FortneyManufacturingLLC/fortney-cad?rev=v0.1.4" }]
+
+[package.metadata.requires-dev]
+dev = [{ name = "pytest", specifier = ">=8" }]
 
 [[package]]
 name = "traitlets"

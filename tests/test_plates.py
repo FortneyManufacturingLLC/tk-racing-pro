@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from sim_rig.plates import build_mount_plate, build_side_plate, build_top_plate
+from tk_racing_pro.plates import build_mount_plate, build_side_plate, build_top_plate
 
 # name: (builder, size X/Y/Z, volume, area, face count)
 PLATES = {

@@ -3,9 +3,9 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "sim-rig"
+name = "tk-racing-pro"
 version = "0.1.0"
-description = "Fortney Sim Rig parametric CAD: 40-series T-slot frame, aluminium plates and 1:1 assembly"
+description = "TK Racing Pro open-source reference CAD: parametric 40-series T-slot frame, plates and 1:1 rebuild"
 requires-python = ">=3.11"
 dependencies = [
   "fortney-cad @ git+https://github.com/FortneyManufacturingLLC/fortney-cad@v0.1.4",
@@ -15,7 +15,7 @@ dependencies = [
 dev = ["pytest>=8"]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/sim_rig"]
+packages = ["src/tk_racing_pro"]
 
 [tool.hatch.metadata]
 allow-direct-references = true
