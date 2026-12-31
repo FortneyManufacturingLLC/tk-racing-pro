@@ -35,6 +35,7 @@ from build123d import (
     RectangleRounded,
     Sphere,
     extrude,
+    fillet,
 )
 
 from .profiles import profile_4040, profile_4080
@@ -122,11 +123,13 @@ ACCESSORY_CATALOG: tuple[AccessorySpec, ...] = (
         "TK Racing Single/Triple Monitor Stand - Tony Kanaan Edition",
         "682564 / 682573 / 682565",
         "modelled (approx)",
-        "1410 x 1077 x 1250",
-        "All-4080 triple monitor stand: 850 mm feet, two 80 x 40 uprights (turned 90 deg) "
-        "1250 tall, middle 805 mm extrusion with centre VESA plate, two clamp plates "
-        "(top-left / bottom-right) with four 90 deg brackets each, and two 580 mm side "
-        "arms bolted to the plates at 20 deg forward-outward carrying 220 mm VESA plates.",
+        "1410 feet x 1038 deep x 1250 tall (1829 across swung arms)",
+        "All-4080 triple monitor stand drawn from the Elite dimension drawing: 850 mm feet "
+        "at 1410 overall, two 80 x 40 uprights 1250 tall, 1250 mm middle extrusion between "
+        "them (Z 1020..1100) with centre VESA plate, two tapered plan-shaped clamp plates "
+        "(left on top, right underneath) clamped with four 90 deg brackets each and pivot "
+        "bolts at their rear corner, two 580 mm side arms 20 deg outboard of straight back, "
+        "outer 220 mm VESA plates parallel to the arms.",
     ),
     AccessorySpec(
         "pc-shelf",
@@ -677,51 +680,102 @@ def _vesa_plate(
     return bp.part.translate((0.0, 0.0, -thickness_mm / 2.0))
 
 
+def _clamp_plate(center_x_mm: float, rear_y_mm: float, side: float, thickness_mm: float = 6.0) -> Part:
+    """Tapered clamp plate that bolts to the rear face of the middle extrusion.
+
+    Outline traced from the plan view of the Elite Rig dimension drawing
+    (5.0 mm/px): a 150 mm wide flag flat against the beam's rear face that
+    tapers back to the arm-pivot corner 130 mm behind the beam and 30 mm
+    outboard of the beam's end, with the inner shoulder 35 mm behind the beam.
+    ``side = -1`` is the left/top plate, ``side = +1`` the right/bottom plate
+    (mirrored about ``center_x_mm``).  Local part frame: outline in XY, 0..t in Z.
+    """
+    r = rear_y_mm
+    pts = [
+        (center_x_mm + side * 700.0, r),
+        (center_x_mm + side * 550.0, r),
+        (center_x_mm + side * 552.0, r - 35.0),
+        (center_x_mm + side * 730.0, r - 130.0),
+    ]
+    pivot = pts[3]
+    shoulder = pts[2]
+    with BuildPart() as bp:
+        with BuildSketch(Plane.XY) as sk:
+            Polygon(*pts, align=None)
+            pick = [
+                v
+                for v in sk.vertices()
+                if (abs(v.X - pivot[0]) < 1.0 and abs(v.Y - pivot[1]) < 1.0)
+                or (abs(v.X - shoulder[0]) < 1.0 and abs(v.Y - shoulder[1]) < 1.0)
+            ]
+            fillet(pick, radius=10.0)
+        extrude(amount=thickness_mm)
+    return bp.part
+
+
 def build_monitor_stand(
     center_x_mm: float = 290.0,
     height_mm: float = 1250.0,
-    arm_z_mm: float = 1060.0,
-    upright_spacing_mm: float = 805.0,
+    beam_z_bottom_mm: float = 1020.0,
+    beam_height_mm: float = 80.0,
+    upright_y_mm: float = 1015.0,
+    overall_width_mm: float = 1410.0,
+    middle_beam_length_mm: float = 1250.0,
     foot_length_mm: float = 850.0,
-    foot_rear_y_mm: float = 1450.0,
-    upright_y_mm: float = 1025.0,
     side_arm_length_mm: float = 580.0,
     side_arm_angle_deg: float = 20.0,
+    pivot_from_arm_end_mm: float = 95.0,
+    plate_center_from_arm_end_mm: float = 285.0,
     plate_size_mm: float = 220.0,
 ) -> Compound:
-    """TK Racing triple monitor stand built from 4080 extrusions.
+    """TK Racing triple monitor stand built from 4080 extrusions, all-4080 frame.
 
-    Layout from the Elite Rig photos and plan drawing.  World/assembly frame
-    (X across, Y rear, Z up), around the rig centre X = 290:
+    Laid out from the Elite Rig dimension drawing (plan + side elevations) and
+    the product photos.  World/assembly frame (X across, Y from the seat end,
+    Z up), around the rig centre X = 290:
 
-    * two 850 mm feet on the floor (Y = 600..1450), 80 wide x 40 tall, under the
-      uprights at X = 290 +/- 402.5;
-    * two 4080 uprights 1210 mm long from Z = 40 to Z = 1250, turned 90 deg so
-      the 80 mm face is across X and the 40 mm face along Y;
-    * ONE 4080 middle extrusion (centre bracket) 805 mm long between the
-      uprights at Z = 1020..1100, carrying the centre 220 mm VESA plate on its
-      front face at the middle;
-    * TWO mounting plates (160 x 130 x 6 mm) clamped to the middle extrusion
-      with four 90-degree corner brackets each - one on top toward the left end,
-      one on the bottom toward the right end.  They represent the adjustable
-      slide-along-the-beam clamp plates;
-    * left and right 4080 arms, 580 mm each, bolted into the middle of their
-      mounting plate and pivoting about a vertical bolt: they swing forward and
-      20 deg outward from forward (the 110 deg angle dimensioned on the plan
-      drawing), carrying the two outer 220 mm VESA plates at their ends.
+    * two 850 mm feet on the floor, 80 wide x 40 tall, centred under the
+      uprights at X = 290 +/- 665 so their outer faces span the 1410 overall
+      width; feet run from ``upright_y + 425`` to ``upright_y - 425``;
+    * two 4080 uprights (80 mm face across X, 40 mm face along Y) standing on
+      the feet, 1210 mm long, top at 1250 mm, Y = 995..1035;
+    * the middle extrusion: one 4080 beam 1250 mm long between the uprights'
+      inner faces (clear width between the 80 mm feet), 40 mm deep (flush with
+      the uprights) x 80 mm tall, Z = 1020..1100, carrying the centre 220 mm
+      VESA plate at its middle (drivers side, facing -Y);
+    * two tapered clamp plates traced from the plan drawing - one on TOP of the
+      middle extrusion at the left end (Z = 1100..1106), one on the BOTTOM at
+      the right end (Z = 1014..1020).  Each plate lies flat along the beam's
+      rear face, extends 130 mm backward to the pivot corner, and is clamped to
+      the beam's rear face with four 90-degree brackets (two either side of the
+      plate at X = 290 -/+ 676 and 290 -/+ 576, i.e. 100 mm apart);
+    * two 4080 side arms, 580 mm long, 40 mm wide x 80 mm tall, Z = 1020..1100
+      (level with the beam): each arm's inboard end is tucked under (left) or
+      over (right) its clamp plate, bolted through it and pivoting on the
+      vertical bolt at the plate's rear corner.  The arm runs 20 deg outboard
+      of straight back (the 110 deg angle on the drawing), 95 mm of its length
+      inboard of the pivot;
+    * the two outer 220 x 220 VESA plates (VESA 100/200 hole squares, concave
+      side scallops) mounted parallel to their arms on the driver-facing side,
+      centred 285 mm from the arm's inboard end (190 mm outboard of the pivot).
     """
     parts: list[Part] = []
-    s = math.sin(math.radians(side_arm_angle_deg))
-    c = math.cos(math.radians(side_arm_angle_deg))
-    half_sp = upright_spacing_mm / 2.0
+    half_overall = overall_width_mm / 2.0
+    upright_half = half_overall - 40.0  # upright centres at +/- 665
+    rear_y = upright_y_mm - 20.0  # beam / upright rear faces
+    z_bottom = beam_z_bottom_mm
+    z_top = z_bottom + beam_height_mm
+    z_mid = z_bottom + beam_height_mm / 2.0
+    foot_rear_y = upright_y_mm + foot_length_mm / 2.0
 
-    # feet + uprights (turned 90 deg: 80 across X, 40 along Y)
-    for sx in (-1.0, 1.0):
-        xc = center_x_mm + sx * half_sp
+    # feet (4080 lying flat, 80 across X x 40 tall) and uprights (turned 90 deg:
+    # 80 across X x 40 deep, Y = 995..1035)
+    for side in (-1.0, 1.0):
+        xc = center_x_mm + side * upright_half
         parts.append(
             _placed(
                 profile_4080(foot_length_mm),
-                (xc - 40.0, foot_rear_y_mm, 0.0),
+                (xc - 40.0, foot_rear_y, 0.0),
                 (1, 0, 0), (0, 0, 1), (0, -1, 0),
             )
         )
@@ -733,64 +787,85 @@ def build_monitor_stand(
             )
         )
 
-    # middle extrusion (centre bracket), 4080 along X between the uprights:
+    # middle extrusion (centre bracket): 4080 x 1250 between the uprights,
     # local x(80) -> Z, local y(40) -> Y, local z(length) -> -X
     parts.append(
         _placed(
-            profile_4080(upright_spacing_mm),
-            (center_x_mm + half_sp, upright_y_mm - 20.0, arm_z_mm - 40.0),
+            profile_4080(middle_beam_length_mm),
+            (center_x_mm + middle_beam_length_mm / 2.0, rear_y, z_bottom),
             (0, 0, 1), (0, 1, 0), (-1, 0, 0),
         )
     )
 
-    # centre VESA plate on the middle extrusion front face
+    # centre VESA plate on the beam's rear (driver) face
     parts.append(
         _placed(
             _vesa_plate(plate_size_mm),
-            (center_x_mm, upright_y_mm - 22.0, arm_z_mm),
+            (center_x_mm, rear_y - 2.0, z_mid),
             (1, 0, 0), (0, 0, 1), (0, -1, 0),
         )
     )
 
-    # the two clamp plates (one top-left, one bottom-right) with 4 corner brackets each
-    plate_w, plate_d, plate_t = 160.0, 130.0, 6.0
-    for sx, z_plate in ((-1.0, arm_z_mm + 40.0), (1.0, arm_z_mm - 46.0)):
-        px = center_x_mm + sx * half_sp
-        py = upright_y_mm
-        parts.append(
-            Box(plate_w, plate_d, plate_t).translate((px, py, z_plate + plate_t / 2.0))
-        )
-        # four 90-degree corner brackets clamping the plate to the middle extrusion
-        z_br = arm_z_mm + 40.0 if sx < 0 else arm_z_mm - 40.0
-        for bx in (-1.0, 1.0):
-            for by in (-1.0, 1.0):
-                parts.append(
-                    Box(26.0, 26.0, 26.0).translate(
-                        (px + bx * (plate_w / 2.0 - 18.0), py + by * (plate_d / 2.0 - 18.0), z_br)
-                    )
-                )
+    ang = math.radians(side_arm_angle_deg)
+    s, c = math.sin(ang), math.cos(ang)
 
-    # side arms: 580 mm, bolted at the middle of each clamp plate, pivoting about Z
-    for sx in (-1.0, 1.0):
-        dx, dy = sx * s, -c
-        px, py = center_x_mm + sx * half_sp, upright_y_mm
+    for side, plate_z in ((-1.0, z_top + 6.0), (1.0, z_bottom - 6.0)):
+        top_plate = side < 0
+        # clamp plate (left: on top of the beam, right: under the beam)
+        parts.append(_clamp_plate(center_x_mm, rear_y, side).translate((0.0, 0.0, plate_z - 6.0)))
+
+        # four 90-degree brackets clamping the plate to the beam's rear face:
+        # two in the wedge between plate and beam, two on the outer face
+        for bx in (center_x_mm + side * 676.0, center_x_mm + side * 576.0):
+            if top_plate:
+                wedge_z, outer_z = z_top, z_top + 6.0
+                zs = -1.0  # wedge extends below the plate, outer brackets sit above
+            else:
+                wedge_z, outer_z = z_bottom, z_bottom - 6.0
+                zs = 1.0  # wedge extends above the plate, outer brackets hang below
+            for base_z, sign in ((wedge_z, zs), (outer_z, -zs)):
+                # horizontal leg on the plate face, vertical leg on the beam's rear face
+                parts.append(
+                    Box(26.0, 24.0, 4.0).translate((bx, rear_y - 12.0, base_z + sign * 2.0))
+                )
+                parts.append(
+                    Box(26.0, 4.0, 24.0).translate((bx, rear_y - 2.0, base_z + sign * 12.0))
+                )
+            # bolt head / stud on the outer bracket leg
+            parts.append(
+                Cylinder(radius=4.5, height=8.0).translate(
+                    (bx, rear_y - 12.0, outer_z - zs * 4.0)
+                )
+            )
+
+        # side arm: inboard end 95 mm behind the pivot corner, outboard end 580 mm on
+        dx, dy = side * s, -c
+        pivot_x, pivot_y = center_x_mm + side * 730.0, rear_y - 130.0
+        in_x = pivot_x - dx * pivot_from_arm_end_mm
+        in_y = pivot_y - dy * pivot_from_arm_end_mm
         ey = (dy, -dx, 0.0)
-        ox = px - ey[0] * 20.0
-        oy = py - ey[1] * 20.0
         parts.append(
             _placed(
                 profile_4080(side_arm_length_mm),
-                (ox, oy, arm_z_mm - 40.0),
+                (in_x - ey[0] * 20.0, in_y - ey[1] * 20.0, z_bottom),
                 (0, 0, 1), ey, (dx, dy, 0.0),
             )
         )
-        ex_end = px + dx * side_arm_length_mm
-        ey_end = py + dy * side_arm_length_mm
+        # pivot bolt through plate and arm end
+        parts.append(
+            Cylinder(radius=6.0, height=beam_height_mm + 16.0).translate(
+                (pivot_x, pivot_y, z_bottom - 2.0)
+            )
+        )
+
+        # outer VESA plate parallel to the arm on the driver-facing side
+        nx, ny = -side * c, -s
+        t = plate_center_from_arm_end_mm
         parts.append(
             _placed(
                 _vesa_plate(plate_size_mm),
-                (ex_end, ey_end, arm_z_mm),
-                (0, 0, 1), ey, (dx, dy, 0.0),
+                (in_x + dx * t + nx * 22.0, in_y + dy * t + ny * 22.0, z_mid),
+                (0, 0, 1), (ny, -nx, 0.0), (nx, ny, 0.0),
             )
         )
 

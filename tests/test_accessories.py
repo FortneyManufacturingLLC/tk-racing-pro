@@ -41,8 +41,9 @@ def test_published_envelope_sizes() -> None:
     assert tray.size.X == pytest.approx(619.0, abs=1.0)  # 573 tray + bracket flange
     assert tray.size.Y == pytest.approx(189.0, abs=1e-3)
     stand = acc.build_monitor_stand().bounding_box()
+    # 1410 outer faces of the feet, 1829 across the swung arms, 1038 deep (feet + arms), 1250 tall
     assert (stand.size.X, stand.size.Y, stand.size.Z) == pytest.approx(
-        (1410.0, 1009.5, 1250.0), abs=0.6
+        (1829.35, 1037.59, 1250.0), abs=0.6
     )
 
 
