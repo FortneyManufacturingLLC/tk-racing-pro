@@ -35,9 +35,6 @@ PROFILES: dict[str, ProfileSpec] = {
     "4080": ProfileSpec("4080", 80.0, 40.0, 1262.264889),
     # 8-slot 40 x 120 base-frame rail (3 modules).
     "40120": ProfileSpec("40120", 120.0, 40.0, 1858.385596),
-    # 10-slot 40 x 160 member (4 modules), synthesised from the 4040 module.
-    # Used by the eRacing-Lab RS ULTIMATE platform (crossmembers B and D).
-    "40160": ProfileSpec("40160", 160.0, 40.0, 2454.819744),
 }
 
 

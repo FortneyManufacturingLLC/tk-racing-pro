@@ -18,11 +18,6 @@ generated as the 1-module and 2-module members of the same 40-series family
 are millimetres, measured precision 0.001 um, and are extruded along local +Z by
 :mod:`tk_racing_pro.profiles`.
 
-The 40160 section (40 x 160 mm, four modules, 10 open T-slots) used by the
-eRacing-Lab RS ULTIMATE platform is synthesised by the same family generator
-from the 4040 module: :func:`_family_section` extended to four modules gives
-2454.819744 mm^2 (the 2-module call reproduces the 4080 within 0.03 mm^2).
-
 Scale correction: the crossbar 4040 body in the Fusion capture was imported at
 96.731 % scale (38.6926 mm across instead of 40 mm).  The section below is the
 true 40 x 40 mm member so the 580 mm deck crossbars fill the 120..160 mm deck
@@ -781,84 +776,8 @@ SECTION_4080: tuple[Loop, ...] = (
     ),
 )
 
-def _shift_segment(seg: Segment, dx: float, dy: float = 0.0) -> Segment:
-    """Translate one loop segment by ``(dx, dy)``."""
-    if seg[0] == "C":
-        return ("C", seg[1] + dx, seg[2] + dy, seg[3])
-    return tuple(  # type: ignore[return-value]
-        [seg[0]] + [v + (dx if i % 2 == 0 else dy) for i, v in enumerate(seg[1:])]
-    )
-
-
-def _segment_start(seg: Segment) -> tuple[float, float]:
-    return (seg[1], seg[2])
-
-
-def _segment_end(seg: Segment) -> tuple[float, float]:
-    return (seg[5], seg[6]) if seg[0] == "A" else (seg[3], seg[4])
-
-
-def _family_section(modules: int) -> tuple[Loop, ...]:
-    """Synthesise an ``modules``-long 40-series section from the measured 4040.
-
-    One 40 mm module of the perimeter carries one T-slot per long side, a
-    Ø7 centre bore, four corner cavities and a 12-segment internal lattice
-    void at every module joint (the same topology as the 4080 and 40120).
-    """
-    if modules < 1:
-        raise ValueError("modules must be >= 1")
-    outer = SECTION_4040[0]
-    bottom_pattern = outer[0:29]  # tangent-to-tangent T-slot + drop-lock faces
-    bottom_corner = outer[29]  # arc around the bottom-right corner
-    right_side = outer[30:59]
-    top_corner = outer[59]  # arc around the top-right corner
-    top_pattern = outer[60:89]
-    top_left_corner = outer[89]
-    left_side = outer[90:119]
-    bottom_left_corner = outer[119]
-
-    loop: list[Segment] = []
-    for m in range(modules):
-        pattern = [_shift_segment(s, 40.0 * m) for s in bottom_pattern]
-        loop.extend(pattern)
-        if m < modules - 1:
-            end = _segment_end(pattern[-1])
-            start = _segment_start(_shift_segment(bottom_pattern[0], 40.0 * (m + 1)))
-            loop.append(("L", end[0], end[1], start[0], start[1]))
-    dx_last = 40.0 * (modules - 1)
-    loop.append(_shift_segment(bottom_corner, dx_last))
-    loop.extend(_shift_segment(s, dx_last) for s in right_side)
-    loop.append(_shift_segment(top_corner, dx_last))
-    for m in range(modules - 1, -1, -1):
-        pattern = [_shift_segment(s, 40.0 * m) for s in top_pattern]
-        loop.extend(pattern)
-        if m > 0:
-            end = _segment_end(pattern[-1])
-            start = _segment_start(_shift_segment(top_pattern[0], 40.0 * (m - 1)))
-            loop.append(("L", end[0], end[1], start[0], start[1]))
-    loop.append(top_left_corner)
-    loop.extend(left_side)
-    loop.append(bottom_left_corner)
-
-    loops: list[Loop] = [tuple(loop)]
-    corners = SECTION_4040[1:5]
-    loops.append(corners[0])
-    loops.append(corners[1])
-    loops.append(tuple(_shift_segment(s, dx_last) for s in corners[2]))
-    loops.append(tuple(_shift_segment(s, dx_last) for s in corners[3]))
-    for m in range(modules):
-        loops.append((("C", 40.0 * m + 20.0, 20.0, 3.5),))
-    lattice = SECTION_4080[7]
-    for m in range(1, modules):
-        loops.append(tuple(_shift_segment(s, 40.0 * (m - 1)) for s in lattice))
-    return tuple(loops)
-
-
-SECTION_40160: tuple[Loop, ...] = _family_section(4)
-
 SECTIONS: dict[str, tuple[Loop, ...]] = {
     "4040": SECTION_4040,
     "4080": SECTION_4080,
     "40120": SECTION_40120,
-    "40160": SECTION_40160,
 }
