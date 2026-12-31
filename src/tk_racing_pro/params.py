@@ -43,25 +43,6 @@ PROFILES: dict[str, ProfileSpec] = {
 # ---------------------------------------------------------------------------
 
 @dataclass(frozen=True)
-class MountPlateParams:
-    """6.35 mm (1/4") wheel/pedal mounting plate, 2 off."""
-
-    width_mm: float = 118.9
-    height_mm: float = 154.3
-    thickness_mm: float = 6.35
-    corner_radius_mm: float = 15.0
-    hole_diameter_mm: float = 6.35
-    hole_positions_mm: tuple[tuple[float, float], ...] = (
-        (15.0, 20.0),
-        (15.0, 134.3),
-        (39.45, 54.3),
-        (79.45, 54.3),
-        (103.9, 20.0),
-        (103.9, 134.3),
-    )
-
-
-@dataclass(frozen=True)
 class SlotParams:
     """Obround slot: centre, distance between arc centres, width and axis."""
 
@@ -143,7 +124,6 @@ class TopPlateParams:
     )
 
 
-MOUNT_PLATE = MountPlateParams()
 SIDE_PLATE = SidePlateParams()
 TOP_PLATE = TopPlateParams()
 
@@ -196,10 +176,6 @@ class RigParams:
         DeckCrossbarParams(center_y_mm=1110.0, center_z_mm=140.0, length_mm=580.0),
         DeckCrossbarParams(center_y_mm=1430.0, center_z_mm=140.0, length_mm=580.0),
     )
-
-    # --- mounting plates (same part, two orientations)
-    mount_plate_horizontal_min_mm: tuple[float, float, float] = (230.55, 1195.7, 143.65)
-    mount_plate_vertical_min_mm: tuple[float, float, float] = (40.0, 53.67, -34.3)
 
 
 VARIANTS: dict[str, RigParams] = {

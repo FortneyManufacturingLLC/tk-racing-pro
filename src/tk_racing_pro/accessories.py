@@ -20,7 +20,6 @@ from dataclasses import dataclass
 
 from build123d import (
     Align,
-    Axis,
     Box,
     BuildPart,
     BuildSketch,
@@ -122,10 +121,10 @@ ACCESSORY_CATALOG: tuple[AccessorySpec, ...] = (
         "TK Racing Single/Triple Monitor Stand - Tony Kanaan Edition",
         "682564 / 682573 / 682565",
         "modelled (approx)",
-        "approx 1410 x 600 x 1290",
-        "Freestanding profile monitor stand: two T-feet, two uprights, crossbar and "
-        "three VESA 100/200 plates. Published monitor-and-computer variant: "
-        "1410 x 253 x 1290 mm.",
+        "1410 x 1077 x 1250",
+        "All-4080 triple monitor stand: 850 mm feet, 1250 mm upright spacing, 1250 mm "
+        "crossbar, three 4080 arms (650 centre + 2 x 580 at 110 deg included) at 1020 mm "
+        "height, three VESA plates; measured from the Elite Rig drawing.",
     ),
     AccessorySpec(
         "pc-shelf",
@@ -141,24 +140,26 @@ ACCESSORY_CATALOG: tuple[AccessorySpec, ...] = (
         "642626 (included)",
         "modelled (approx)",
         "2 x 40 x 80 x 760",
-        "Vertical 4080 posts either side of the deck, carrying the wheel mount plate.",
+        "Vertical 4080 posts outside the frame; rear face 570 mm from the rear end "
+        "(Y = 800..880), carrying the wheel mount plate.",
     ),
     AccessorySpec(
         "side-arm",
         "TK Racing Pro Rig side mount / wheel mount support",
         "642626 (included)",
         "modelled (approx)",
-        "600 arm + 193 leg",
-        "4080 horizontal arm from the right upright with a 4040 leg to the base rail "
-        "and a shifter/handbrake top plate.",
+        "600 arm + 153 leg",
+        "4080 x 600 arm at Z centre 313 (X = 540..580, Y = 200..800) with a 4040 x 153 "
+        "leg to the base rail and a shifter/handbrake top plate.",
     ),
     AccessorySpec(
         "seat-rails",
         "TK Racing Pro Rig seat bracket rails + pull handle",
         "642626 (included)",
         "modelled (approx)",
-        "2 x 560 rails",
-        "Two 4040 seat rails inside the base frame with mounting brackets and a U pull handle.",
+        "2 x 500 rails",
+        "Two 4040 x 500 seat rails (Y = 0..500) inside the base frame with mounting "
+        "brackets and a U pull handle.",
     ),
     AccessorySpec(
         "triple-monitor-mount",
@@ -386,22 +387,24 @@ def build_phone_holder(
 
 
 def build_wheel_mount_plate(
-    width_mm: float = 576.0,
-    height_mm: float = 150.0,
-    top_width_mm: float = 340.0,
-    shoulder_height_mm: float = 62.0,
+    width_mm: float = 580.0,
+    height_mm: float = 160.0,
+    top_width_mm: float = 212.0,
+    shoulder_height_mm: float = 89.0,
     thickness_mm: float = 4.0,
-    center_bore_mm: float = 95.0,
+    center_bore_mm: float = 110.0,
 ) -> Part:
     """Pro Rig trapezoid wheel mount plate with centre bore, slots and brackets.
 
-    Approximate reconstruction traced from the Micro Center product photo
-    (``642626_328385_04_front_zoom.jpg``).  Local XY is the plate face, +Z thickness,
-    origin at the centre of the bottom edge.
+    Dimensions pixel-measured from the Micro Center dimension drawing
+    (``642626_328385_05_front_zoom.jpg``) and product photo 04: 580 mm bottom
+    width (fills between the uprights), 212 mm flat top, 160 mm tall, 89 mm
+    straight shoulders, O110 mm centre bore.  Local XY is the plate face, +Z
+    thickness, origin at the centre of the bottom edge.
     """
     w2, h, t2 = width_mm / 2.0, height_mm, top_width_mm / 2.0
     sh = shoulder_height_mm
-    cy = h * 0.52
+    cy = h * 0.50
     with BuildPart() as bp:
         with BuildSketch(Plane.XY):
             Polygon(
@@ -423,33 +426,33 @@ def build_wheel_mount_plate(
             )
         # four radial slots around the bore
         for ang in (45.0, 135.0, 225.0, 315.0):
-            r = center_bore_mm / 2.0 + 16.0
+            r = center_bore_mm / 2.0 + 17.0
             x = r * math.cos(math.radians(ang))
             y = cy + r * math.sin(math.radians(ang))
             with Locations((x, y, thickness_mm / 2.0)):
                 Box(
                     34.0,
-                    11.0,
+                    12.0,
                     thickness_mm * 2.0,
                     rotation=(0, 0, ang),
                     mode=Mode.SUBTRACT,
                 )
         # four horizontal slots each side + two angled side cutouts
         for sx in (-1.0, 1.0):
-            for yy in (cy - 42.0, cy - 16.0, cy + 10.0, cy + 36.0):
-                with Locations((sx * 150.0, yy, thickness_mm / 2.0)):
-                    Box(54.0, 10.0, thickness_mm * 2.0, mode=Mode.SUBTRACT)
-            with Locations((sx * 222.0, cy, thickness_mm / 2.0)):
+            for dy in (-45.0, -15.0, 15.0, 45.0):
+                with Locations((sx * 115.0, cy + dy, thickness_mm / 2.0)):
+                    Box(46.0, 9.0, thickness_mm * 2.0, mode=Mode.SUBTRACT)
+            with Locations((sx * 188.0, cy, thickness_mm / 2.0)):
                 Box(
-                    52.0,
-                    24.0,
+                    90.0,
+                    56.0,
                     thickness_mm * 2.0,
                     rotation=(0, 0, sx * 22.0),
                     mode=Mode.SUBTRACT,
                 )
-        # side mounting flanges with two bolt holes each (overlapped into the plate)
+        # side mounting flanges (behind the plate, +Z local) with two bolt holes each
         for sx in (-1.0, 1.0):
-            fx = sx * (w2 + 1.0 - thickness_mm / 2.0)
+            fx = sx * (w2 - 1.0 - thickness_mm / 2.0)
             with Locations((fx, 46.0, -30.0)):
                 Box(thickness_mm, 70.0, 80.0)
             for yy in (30.0, 62.0):
@@ -461,7 +464,6 @@ def build_wheel_mount_plate(
                         mode=Mode.SUBTRACT,
                     )
     return bp.part
-
 
 def build_bottom_mount_wheel_deck(
     width_mm: float = 440.0,
@@ -534,80 +536,82 @@ def build_bottom_mount_wheel_deck(
 
 
 def build_uprights(height_mm: float = 760.0, upright_depth_mm: float = 80.0) -> Compound:
-    """Pair of Pro Rig upright 4080 posts (40 x 80 x height) either side of the deck.
+    """Pair of Pro Rig upright 4080 posts (40 x 80 x height) either side of the rig.
 
-    World/assembly frame: left post X = -40..0, right post X = 580..620 (so the
-    overall rig width is 660 mm), Y = 1090 - 80 .. 1090 (just in front of the deck
-    box in our capture), Z = 0..height.  Approximate product reconstruction.
+    Pixel-measured from the side elevation of the dimension drawing: upright rear
+    face is 570 mm from the rig rear end (Y = 1450 - 570 = 880), so the 80 mm deep
+    posts occupy Y = 800..880; outer faces at X = -40 and 620 give the published
+    660 mm overall width.  World/assembly frame; approximate product reconstruction.
     """
     parts = []
     for x0 in (-40.0, 580.0):
         post = _placed(
             profile_4080(height_mm),
-            (x0, 1090.0, 0.0),
+            (x0, 880.0, 0.0),
             (0, -1, 0), (1, 0, 0), (0, 0, 1),
         )
         parts.append(post)
     return Compound(children=parts, label="uprights")
 
-
 def build_side_arm(
     arm_length_mm: float = 600.0,
-    arm_z_bottom_mm: float = 313.0,
-    leg_height_mm: float = 193.0,
+    arm_z_bottom_mm: float = 273.0,
+    leg_height_mm: float = 153.0,
 ) -> Compound:
     """Pro Rig side mount / wheel mount support arm, world/assembly frame.
 
-    A 4080 beam runs forward from the right upright (X = 540..580, Y = 410..1010,
-    Z = 313..393) with a 4040 support leg down to the right base rail
-    (Y = 430..470, Z = 120..313) and a drilled shifter/handbrake top plate.
-    Proportions estimated from the product photos and dimension drawing.
+    Pixel-measured from the side elevation: the 4080 beam is centred at
+    Z = 313 mm (Z = 273..353), 600 mm long, starting at the upright front face
+    (Y = 800) and running forward to Y = 200; X = 540..580 flush inside the right
+    upright.  The 4040 support leg runs from the base rail top (Z = 120) up to
+    the arm underside (Z = 273) at Y = 256..296, with a drilled shifter plate on
+    the arm top.
     """
     beam = _placed(
         profile_4080(arm_length_mm),
-        (540.0, 1010.0 - arm_length_mm, arm_z_bottom_mm),
+        (540.0, 800.0 - arm_length_mm, arm_z_bottom_mm),
         (0, 0, 1), (1, 0, 0), (0, 1, 0),
     )
     leg = _placed(
         profile_4040(leg_height_mm),
-        (540.0, 430.0, 120.0),
+        (540.0, 260.0, 120.0),
         (1, 0, 0), (0, 1, 0), (0, 0, 1),
     )
-    plate = Box(110.0, 90.0, 4.0).translate((560.0, 520.0, arm_z_bottom_mm + 82.0))
+    plate_z = arm_z_bottom_mm + 82.0
+    plate = Box(110.0, 90.0, 4.0).translate((560.0, 280.0, plate_z))
     for dx in (-35.0, 35.0):
         for dy in (-25.0, 25.0):
             hole = Cylinder(radius=4.5, height=12.0).translate(
-                (560.0 + dx, 520.0 + dy, arm_z_bottom_mm + 82.0)
+                (560.0 + dx, 280.0 + dy, plate_z)
             )
             plate = plate - hole
     return Compound(children=[beam, leg, plate], label="side-arm")
 
-
-def build_seat_rails(length_mm: float = 560.0) -> Compound:
+def build_seat_rails(length_mm: float = 500.0) -> Compound:
     """Pro Rig seat bracket rails and U pull handle, world/assembly frame.
 
-    Two 4040 rails (X = 40..80 and 500..540, Y = 40..600, Z = 125..165) with
-    mounting blocks and a bent pull handle above them.  Approximate.
+    Pixel-measured from the side elevation: the two 4040 rails run from the front
+    end (Y = 0) to Y = 500, X = 40..80 and 500..540, Z = 125..165, with mounting
+    blocks and a bent pull handle above them.  Approximate.
     """
     parts: list[Part] = []
     for x0 in (40.0, 500.0):
         rail = _placed(
             profile_4040(length_mm),
-            (x0, 40.0 + length_mm, 125.0),
+            (x0, length_mm, 125.0),
             (1, 0, 0), (0, 0, 1), (0, -1, 0),
         )
         parts.append(rail)
         cx = x0 + 8.0 if x0 < 290.0 else x0 + 32.0
-        for y in (80.0, 40.0 + length_mm - 50.0):
+        for y in (60.0, length_mm - 60.0):
             parts.append(Box(48.0, 60.0, 18.0).translate((cx, y, 121.0)))
-    # U pull handle lying above the rails near their rear ends
+    # U pull handle lying above the rails
     z = 174.0
-    parts.append(Cylinder(radius=4.0, height=340.0, rotation=(0, 90, 0)).translate((300.0, 640.0, z)))
+    parts.append(Cylinder(radius=4.0, height=340.0, rotation=(0, 90, 0)).translate((300.0, 450.0, z)))
     for x in (130.0, 470.0):
-        parts.append(Cylinder(radius=4.0, height=80.0, rotation=(90, 0, 0)).translate((x, 600.0, z)))
-        parts.append(Sphere(radius=4.0).translate((x, 640.0, z)))
+        parts.append(Cylinder(radius=4.0, height=80.0, rotation=(90, 0, 0)).translate((x, 410.0, z)))
+        parts.append(Sphere(radius=4.0).translate((x, 450.0, z)))
     return Compound(children=parts, label="seat-rails")
-
 
 def build_pc_shelf() -> Compound:
     """Elite-Rig computer shelf: slotted 600 x 288 mm plate on two bracket arms.
@@ -632,66 +636,126 @@ def build_pc_shelf() -> Compound:
     return Compound(children=[plate, *arms], label="pc-shelf")
 
 
+def _vesa_plate(size_mm: float = 150.0, vesa_mm: float = 100.0) -> Part:
+    """Square VESA mounting plate in local XY (centred), 4 mm thick along Z."""
+    with BuildPart() as bp:
+        Box(size_mm, size_mm, 4.0)
+        for sx in (-1.0, 1.0):
+            for sy in (-1.0, 1.0):
+                with Locations((sx * vesa_mm / 2.0, sy * vesa_mm / 2.0, 0.0)):
+                    Cylinder(radius=4.5, height=12.0, mode=Mode.SUBTRACT)
+    return bp.part
+
+
 def build_monitor_stand(
-    width_mm: float = 1410.0,
-    height_mm: float = 1290.0,
-    foot_length_mm: float = 600.0,
-    upright_spacing_mm: float = 1080.0,
-    crossbar_z_mm: float = 990.0,
-    plate_spacing_mm: float = 450.0,
+    center_x_mm: float = 290.0,
+    height_mm: float = 1250.0,
+    arm_z_mm: float = 1020.0,
+    upright_spacing_mm: float = 1250.0,
+    foot_length_mm: float = 850.0,
+    foot_rear_y_mm: float = 1450.0,
+    upright_y_mm: float = 1025.0,
+    center_arm_length_mm: float = 650.0,
+    side_arm_length_mm: float = 580.0,
+    side_arm_angle_deg: float = 20.0,
+    plate_size_mm: float = 150.0,
 ) -> Compound:
-    """Freestanding single/triple monitor stand, approximate reference blockout.
+    """TK Racing triple monitor stand, measured from the Elite Rig drawing.
 
-    Uses the shared 4040/4080 extrusion builders: two T-feet, two vertical 4080
-    uprights, a horizontal 4040 crossbar and three 150 x 150 mm VESA plates
-    (100 x 100 hole pattern).  Width 1410 mm and height 1290 mm follow the published
-    TK Racing monitor-stand envelope; foot length, spacing and crossbar height are
-    estimated from the product photo.  Origin at floor centre; monitors face +Y.
-    Returns a Compound of the individual members (for viewer toggles / inspection).
+    All members are 4080 extrusions.  World/assembly frame (X across, Y rear,
+    Z up), built around the rig centre X = 290:
+
+    * two 850 mm feet on the floor from Y = 600 to 1450, centres at X = 290 +/- 625
+      (1250 mm apart), 80 mm wide x 40 mm tall;
+    * two uprights 1210 mm long from the foot top (Z = 40) to Z = 1250, 40 x 80 mm,
+      at Y = 985..1065;
+    * one 1250 mm crossbar between the uprights at Z = 980..1060;
+    * THREE 4080 monitor arms at Z = 980..1060: a 650 mm centre arm straight
+      forward from Y = 1025 to 375, and two 580 mm side arms swung out 20 deg
+      (110 deg included, per the plan drawing) from X = 290 +/- 507 so the outer
+      plate edges span the published 1410 mm overall width;
+    * three 150 x 150 x 4 mm VESA plates (100 x 100 pattern) on the arm ends.
     """
-    vesa_plate = 150.0
-    vesa_thk = 4.0
-    plates_z = crossbar_z_mm
     parts: list[Part] = []
+    s = math.sin(math.radians(side_arm_angle_deg))
+    c = math.cos(math.radians(side_arm_angle_deg))
 
-    # feet: 4040 profile along Y, top face at Z = 40
+    # feet + uprights
     for sx in (-1.0, 1.0):
-        foot = profile_4040(foot_length_mm).rotate(Axis.X, 90.0)
-        fb = foot.bounding_box()
-        foot = foot.translate((-fb.min.X, -fb.min.Y, -fb.min.Z))
+        xc = center_x_mm + sx * upright_spacing_mm / 2.0
+        # foot: 4080 lying flat, 80 wide X, 40 tall Z, 850 long Y from rear end
         parts.append(
-            foot.translate(
-                (sx * upright_spacing_mm / 2.0 - 20.0, -foot_length_mm / 2.0, 0.0)
+            _placed(
+                profile_4080(foot_length_mm),
+                (xc - 40.0, foot_rear_y_mm, 0.0),
+                (1, 0, 0), (0, 0, 1), (0, -1, 0),
             )
         )
-    # uprights: 4080 x height, section X = 80, Y = 40
-    for sx in (-1.0, 1.0):
-        up = profile_4080(height_mm)
-        parts.append(up.translate((sx * upright_spacing_mm / 2.0 - 40.0, -20.0, 0.0)))
-    # crossbar: 4040 along X, centred at crossbar_z_mm
-    bar = profile_4040(width_mm).rotate(Axis.Y, -90.0)
-    bb = bar.bounding_box()
-    bar = bar.translate((-bb.min.X, -bb.min.Y, -bb.min.Z))
-    bar = bar.translate((-width_mm / 2.0, -20.0, crossbar_z_mm))
-    parts.append(bar)
-
-    # VESA plates: one centre, two outboard on the crossbar front (-Y)
-    for x in (-plate_spacing_mm, 0.0, plate_spacing_mm):
-        plate = Box(vesa_plate, vesa_thk, vesa_plate).translate(
-            (x, -20.0 - vesa_thk / 2.0, plates_z)
+        # upright: 40 (X) x 80 (Y) x (height - 40) from foot top to 1250
+        parts.append(
+            _placed(
+                profile_4080(height_mm - 40.0),
+                (xc - 20.0, upright_y_mm + 40.0, 40.0),
+                (0, -1, 0), (1, 0, 0), (0, 0, 1),
+            )
         )
-        for dx in (-50.0, 50.0):
-            for dz in (-50.0, 50.0):
-                hole = Cylinder(
-                    radius=4.5,
-                    height=vesa_thk * 4.0,
-                    rotation=(90, 0, 0),
-                ).translate((x + dx, -20.0 - vesa_thk / 2.0, plates_z + dz))
-                plate = plate - hole
-        parts.append(plate)
+
+    # crossbar between uprights, 4080: 80 tall Z, 40 deep Y, 1250 long X
+    parts.append(
+        _placed(
+            profile_4080(upright_spacing_mm),
+            (center_x_mm - upright_spacing_mm / 2.0, upright_y_mm + 20.0, arm_z_mm - 40.0),
+            (0, 0, 1), (0, -1, 0), (1, 0, 0),
+        )
+    )
+
+    # centre arm: straight forward from Y = 1025 to 375
+    center_end = (center_x_mm, upright_y_mm - center_arm_length_mm)
+    parts.append(
+        _placed(
+            profile_4080(center_arm_length_mm),
+            (center_x_mm - 20.0, center_end[1], arm_z_mm - 40.0),
+            (0, 0, 1), (1, 0, 0), (0, 1, 0),
+        )
+    )
+    plate = _vesa_plate(plate_size_mm)
+    parts.append(
+        _placed(plate, (center_x_mm, center_end[1], arm_z_mm), (0, 0, 1), (-1, 0, 0), (0, -1, 0))
+    )
+
+    # side arms: 580 long, 20 deg outward from forward, pivot 507 mm off centre
+    # Pivot offset so the outer VESA plate edges span 1410 mm overall (1250 + 2*80)
+    pivot_off = (
+        upright_spacing_mm / 2.0 + 80.0
+        - (plate_size_mm / 2.0) * c
+        - 2.0 * s
+        - side_arm_length_mm * s
+    )
+    for sx in (-1.0, 1.0):
+        dx, dy = sx * s, -c
+        px, py = center_x_mm + sx * pivot_off, upright_y_mm
+        ey = (dy, -dx, 0.0)
+        ox = px - ey[0] * 20.0
+        oy = py - ey[1] * 20.0
+        parts.append(
+            _placed(
+                profile_4080(side_arm_length_mm),
+                (ox, oy, arm_z_mm - 40.0),
+                (0, 0, 1), ey, (dx, dy, 0.0),
+            )
+        )
+        ex_end = px + dx * side_arm_length_mm
+        ey_end = py + dy * side_arm_length_mm
+        side_plate = _vesa_plate(plate_size_mm)
+        parts.append(
+            _placed(
+                side_plate,
+                (ex_end, ey_end, arm_z_mm),
+                (0, 0, 1), ey, (dx, dy, 0.0),
+            )
+        )
 
     return Compound(children=parts, label="monitor-stand")
-
 
 def build_accessories() -> dict[str, Part | Compound]:
     """Build every modelled accessory in its local frame, keyed by catalog key."""

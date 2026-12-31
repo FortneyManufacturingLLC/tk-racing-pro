@@ -1,14 +1,13 @@
-# SPDX-License-Identifier: GPL-3.0-only
-"""Geometry checks for the three unique aluminium plate designs."""
+﻿# SPDX-License-Identifier: GPL-3.0-only
+"""Geometry checks for the two unique aluminium plate designs."""
 from __future__ import annotations
 
 import pytest
 
-from tk_racing_pro.plates import build_mount_plate, build_side_plate, build_top_plate
+from tk_racing_pro.plates import build_side_plate, build_top_plate
 
 # name: (builder, size X/Y/Z, volume, area, face count)
 PLATES = {
-    "mount": (build_mount_plate, (118.9, 154.3, 6.35), 114065.7678, 39992.4007, 16),
     "side": (build_side_plate, (360.0, 160.0, 10.0), 217661.2327, 61282.3668, 47),
     "top": (build_top_plate, (600.0, 360.0, 10.0), 1924564.6027, 453688.1414, 58),
 }

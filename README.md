@@ -9,7 +9,7 @@
 <p align="center">
   <a href="https://github.com/gumyr/build123d"><img alt="CAD: build123d" src="https://img.shields.io/badge/CAD-build123d-19457D?style=flat-square&labelColor=BCC4CC"></a>
   <a href="https://github.com/FortneyManufacturingLLC/fortney-cad"><img alt="Toolkit: fortney-cad v0.1.4" src="https://img.shields.io/badge/toolkit-fortney--cad%20v0.1.4-19457D?style=flat-square&labelColor=BCC4CC"></a>
-  <img alt="Bodies: 12 (7 extrusions, 5 plates)" src="https://img.shields.io/badge/bodies-12%20(7%20extrusions%20%2B%205%20plates)-19457D?style=flat-square&labelColor=BCC4CC">
+  <img alt="Bodies: 10 (7 extrusions, 3 plates)" src="https://img.shields.io/badge/bodies-10%20(7%20extrusions%20%2B%203%20plates)-19457D?style=flat-square&labelColor=BCC4CC">
   <img alt="Verified against Fusion 360 capture" src="https://img.shields.io/badge/match-Fusion%20capture%2010%2F12%20%2B%204040%20fix-2F855A?style=flat-square&labelColor=BCC4CC">
   <a href="LICENSE"><img alt="License: CERN-OHL-S-2.0" src="https://img.shields.io/badge/license-CERN--OHL--S--2.0-2F855A?style=flat-square&labelColor=BCC4CC"></a>
 </p>
@@ -24,11 +24,13 @@ This is a **reference model**: the frame, plates and hardware-free assembly of t
 TK Racing Pro cockpit, written in Python with [build123d](https://build123d.readthedocs.io/)
 on the shared [`fortney-cad`](https://github.com/FortneyManufacturingLLC/fortney-cad)
 toolkit. It reproduces our Fusion 360 design capture
-([`reference/fusion-v1.0/Sim Rig.step`](reference/fusion-v1.0)) body-for-body -
-twelve aluminium bodies (seven 40-series T-slot extrusions and five plates in three
-designs) - with one deliberate correction: the capture's McMaster-Carr 4040 crossbars
-were imported at 96.731 % scale, so the model uses true 40 x 40 mm members instead (see
-[4040 scale correction](#4040-scale-correction-why-the-model-deviates-from-the-fusion-capture-here)).
+([`reference/fusion-v1.0/Sim Rig.step`](reference/fusion-v1.0)) as a ten-body aluminium
+chassis (seven 40-series T-slot extrusions and three plates in two designs), with two
+deliberate changes: the capture's two transducer mounting plates were removed by request,
+and its McMaster-Carr 4040 crossbars were imported at 96.731 % scale, so the model uses
+true 40 x 40 mm members instead. The Pro Rig superstructure, Elite Rig monitor stand and
+accessories are then added from the Micro Center product photos and dimension drawings,
+pixel-measured against the 40/80/120 mm extrusion references.
 
 The model is a reference/measurement baseline, not a product. Fortney's own modifications
 to this rig live in the separate [`sim-rig`](https://github.com/FortneyManufacturingLLC/sim-rig)
@@ -44,9 +46,9 @@ The same file is also written to `exports/tk-racing-pro-viewer.html`.
 What you can do in it:
 
 - Switch **Colourway** between the black **Pro Rig** and the green/yellow **Elite Rig**.
-- Toggle 15 scene nodes: base frame, 4040 crossbars, wheel deck plates, mount plates,
-  uprights, wheel mount plate, side arm, seat rails, computer shelf, keyboard tray, mouse
-  tray, cup holder, phone holder, bottom-mount wheel deck and triple monitor stand.
+- Toggle 14 scene nodes: base frame, 4040 crossbars, wheel deck plates, uprights, wheel
+  mount plate, side arm, seat rails, computer shelf, keyboard tray, mouse tray, cup holder,
+  phone holder, bottom-mount wheel deck and triple monitor stand.
 - Use the **presets** (Pro Rig - black, Elite Rig - green / yellow, Base only, Everything)
   and the **Explode** slider for a lifted view. Drag to orbit, scroll to zoom, PNG export.
 
@@ -65,11 +67,10 @@ python ../hardware-viewer/tools/build_viewer.py viewer.json
 | `extrusion-40120-1450` | 2 | 40 x 120 x 1450 | 2,694,659.11 | Left and right base-frame side rails |
 | `extrusion-40120-500` | 3 | 40 x 120 x 500 | 929,192.80 | Front, middle and rear frame crossmembers |
 | `extrusion-4040-580` | 2 | 40 x 40 x 580 | 386,299.18 | Crossbars under the wheel deck (Y = 1110, 1430) |
-| `plate-mount` | 2 | 118.9 x 154.3 x 6.35 | 114,065.77 | One horizontal inside the deck, one vertical on the left rail |
 | `plate-side` | 2 | 360 x 160 x 10 | 217,661.19 | Left and right wheel-deck side plates |
 | `plate-top` | 1 | 600 x 360 x 10 | 1,924,564.60 | Wheel-deck top plate |
 
-Total assembly volume: **11,537,513.50 mm³** (12 solids).
+Total assembly volume: **11,309,381.96 mm³** (10 solids).
 
 - **Base frame** - two 1450 mm `40120` side rails (X = 0..40 and 540..580) tied by three
   500 mm `40120` crossmembers at Y = 0..40, 450..490 and 1410..1450. Overall frame
@@ -79,14 +80,11 @@ Total assembly volume: **11,537,513.50 mm³** (12 solids).
   Z = 160..170), and two true 40 x 40 `4040` crossbars under it at Y = 1110 and 1430,
   Z = 120..160, filling the gap between the frame top and the top plate exactly.
   The left and right side plates are the same part (not mirrored).
-- **Mount plates** - one `plate-mount` horizontal inside the deck (X = 230.55..349.45,
-  Y = 1195.7..1350, Z = 143.65..150) and one vertical on the inner face of the left rail
-  (X = 40..46.35, Y = 53.67..172.57, Z = -34.3..120).
 - No fasteners, brackets or T-nuts are modelled, matching the Fusion capture.
 
-The wheel deck's "3 plates, 2 types" are the two `plate-side` plates and the single
-`plate-top` plate; the two `plate-mount` bodies are a third plate design (same part in two
-orientations). All three plate designs are redrawn here.
+The capture's two transducer mounting plates (one horizontal inside the deck, one vertical
+on the left rail) are **not** part of the rig and were removed. The chassis plates are the
+two `plate-side` plates and the single `plate-top` plate (3 bodies, 2 unique designs).
 
 ## Reusable extrusion profiles
 
@@ -127,8 +125,9 @@ builder is the true **40 x 40 mm** member of the same 40-series family, so the 5
 crossbars run from Z = 120 to Z = 160 and meet the frame top and the deck top plate flush.
 Their length (580 mm) and centre (Y = 1110 / 1430, Z = 140) are unchanged from the capture.
 
-Everything else matches the capture 1:1; the untouched Fusion STEP stays in
-`reference/fusion-v1.0/` and the tests document the two corrected bodies explicitly.
+The other eight chassis bodies (rails, crossmembers, side plates, top plate) match the
+capture 1:1; the untouched Fusion STEP stays in `reference/fusion-v1.0/` and the tests
+document the removed mount plates and the two corrected crossbars explicitly.
 
 - The base-frame rails are **40 x 120** (eight open T-slots, three 40 mm modules), not 4080.
   The capture contains no 4080 body at all; the `4080` builder is provided for accessories
@@ -139,8 +138,6 @@ Everything else matches the capture 1:1; the untouched Fusion STEP stays in
 [`plates.py`](src/tk_racing_pro/plates.py) builds each unique plate in local coordinates
 (outline in XY from the origin, thickness along +Z):
 
-- `build_mount_plate()` - 118.9 x 154.3 x 6.35 mm rounded plate (R15 corners), 6 x Ø6.35
-  holes. 2 off.
 - `build_side_plate()` - 10 mm wheel-deck side plate, 360 x 160 mm envelope. Flat top band
   above Z = 120, a rounded R12.5 lobe hanging below it, a 65° tangent exit back to the
   shoulder, a 60° rear diagonal tangent to the R20 heel, 6 top horizontal slots (30 mm
@@ -167,12 +164,12 @@ into approximate parametric blockouts (clearly marked *not for fabrication*):
 | `build_mouse_tray()` | Mouse Tray (682569), black or green | 300 mm width |
 | `build_cup_holder()` | Cup Holder (682567) | estimated O90 x 120 mm, 3-hole tab |
 | `build_phone_holder()` | Phone Holder (682568) | estimated 150 x 85 mm |
-| `build_wheel_mount_plate()` | Pro Rig wheel mount plate | estimated 576 x 150 mm trapezoid, O95 bore |
+| `build_wheel_mount_plate()` | Pro Rig wheel mount plate | pixel-measured 580 x 160 mm, 210 mm top, 90 mm shoulder, Ø110 bore |
 | `build_bottom_mount_wheel_deck()` | Bottom Mount Wheel Deck (682571) | estimated 440 x 140 mm plate |
-| `build_monitor_stand()` | Triple Monitor Stand (682564/682573/682565) | 1410 mm wide x 1290 mm high |
-| `build_uprights()` | Pro Rig uprights (pair) | 2 x 40 x 80 x 760 mm, overall width 660 mm |
-| `build_side_arm()` | Side mount / wheel mount support | 600 mm 4080 arm + 193 mm 4040 leg + top plate |
-| `build_seat_rails()` | Seat bracket rails + pull handle | estimated 2 x 560 mm 4040 rails |
+| `build_monitor_stand()` | Elite Rig triple monitor stand (all 4080) | feet 2 x 4080 x 850; uprights 4080 to 1250; crossbar + THREE 4080 arms (650 centre, 2 x 580 at 20 deg), arm height 1020, 1410 overall, 3 VESA plates |
+| `build_uprights()` | Pro Rig uprights (pair) | 2 x 4080 x 760, rear face 570 mm from rear, overall width 660 mm |
+| `build_side_arm()` | Side mount / wheel mount support | 4080 x 600 beam at Z centre 313 + 4040 x 153 leg + top plate |
+| `build_seat_rails()` | Seat bracket rails + pull handle | 2 x 4040 x 500 rails from the front end + brackets + U handle |
 | `build_pc_shelf()` | Computer Shelf (682572) | 600 x 288 mm slotted plate on two arms |
 
 `ACCESSORY_CATALOG` and `RIG_COLORWAYS` (Pro black vs Elite green/yellow) feed the
@@ -188,17 +185,18 @@ measurement before any fabrication use.
 ## Fidelity against the Fusion capture
 
 `reference/fusion-v1.0/Sim Rig.step` is the untouched Fusion 360 export of the capture. The
-test suite imports it and compares all twelve generated bodies one-for-one with the twelve
-reference bodies (`tests/test_reference.py`):
+test suite imports it and compares the ten-body chassis against the capture
+(`tests/test_reference.py`):
 
 | Check | Result |
 |---|---|
-| Bodies matched 1:1 (volume, area, bounding box) | 10 / 12, same index order |
-| 4040 deck crossbars (bodies 10, 11) | Intentionally corrected from the capture's 38.6926 mm scaled section to true 40 x 40 mm; same length and centre, Z now 120..160 (fills the deck gap) |
+| Bodies matched 1:1 (volume, area, bounding box) | 8 / 10 (reference bodies 1-5, 7-9) |
+| Transducer mount plates (reference bodies 0, 6) | Removed from the rig by request; 10 bodies instead of 12 |
+| 4040 deck crossbars (reference bodies 10, 11) | Intentionally corrected from the capture's 38.6926 mm scaled section to true 40 x 40 mm; same length and centre, Z now 120..160 (fills the deck gap) |
 | Matched-body volume deviation | ≤ 2.1e-7 relative (worst: `plate-side`, 0.045 mm³); rails and top plate ≤ 1e-11 |
 | Matched-body surface area deviation | ≤ 1.5e-7 relative |
 | Matched-body bounding-box deviation | 0.0001 mm (the capture's own CAD rounding) |
-| Face counts | Exact on the ten matched bodies except `plate-side` (47 vs 48): Fusion keeps a redundant collinear split on its right edge |
+| Face counts | Exact on the eight matched bodies except `plate-side` (47 vs 48): Fusion keeps a redundant collinear split on its right edge |
 
 Run the comparison yourself:
 
@@ -250,7 +248,7 @@ the wheel-deck end, +Z up, origin at the front-left-bottom corner of the base fr
 | `src/tk_racing_pro/profile_sections.py` | Measured 2-D cross-sections of the vendor profiles |
 | `src/tk_racing_pro/plates.py` | The three aluminium plate builders |
 | `src/tk_racing_pro/accessories.py` | Approximate accessory + superstructure models, catalog and colourways |
-| `src/tk_racing_pro/model.py` | Placement of all twelve bodies + BOM |
+| `src/tk_racing_pro/model.py` | Placement of the ten chassis bodies + BOM |
 | `src/tk_racing_pro/export.py` | Regenerates `exports/` (STEP, metrics, BOM) |
 | `tools/generate_viewer_models.py` | Builds `models/tk-racing-*.glb` from build123d for the viewer |
 | `viewer.json` | Shared hardware-viewer manifest (controls, layers, presets, explode) |

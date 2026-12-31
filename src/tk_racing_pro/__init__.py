@@ -9,7 +9,7 @@ from .model import (
     build_parts,
 )
 from .params import PROFILES, VARIANTS, RigParams
-from .plates import build_mount_plate, build_side_plate, build_top_plate
+from .plates import build_side_plate, build_top_plate
 from .profiles import (
     extrude_profile,
     profile_4040,
@@ -27,7 +27,6 @@ __all__ = [
     "bom",
     "build_assembly",
     "build_instances",
-    "build_mount_plate",
     "build_parts",
     "build_side_plate",
     "build_top_plate",

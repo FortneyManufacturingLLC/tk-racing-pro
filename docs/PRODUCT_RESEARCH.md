@@ -143,12 +143,12 @@ Micro Center brand page snapshot listing all TK Racing items (archived 2025-03-3
 | `build_mouse_tray` | 682569 | 300 mm width | 240 mm pad depth, bracket, screw positions |
 | `build_cup_holder` | 682567 | — | O90 x 120 cup, 40 x 100 three-hole tab |
 | `build_phone_holder` | 682568 | — | 150 x 85 cradle, knob, mounting ear |
-| `build_wheel_mount_plate` | Pro Rig (642626) | — | 440 x 150 trapezoid, O95 bore, slots, flanges |
+| `build_wheel_mount_plate` | Pro Rig drawing + photo 04 | pixel-measured 580 x 160 trapezoid, 210 top, 90 shoulder, O110 bore, 200 set-back | slot layout, flanges |
 | `build_bottom_mount_wheel_deck` | 682571 | — | 440 x 140 plate, cutouts, hole pattern, wings |
-| `build_monitor_stand` | 682564 / 682565 | 1410 mm width, 1290 mm height | 600 mm feet, upright spacing, crossbar height, 3 VESA plates |
-| `build_uprights` | Pro Rig (642626) | 660 mm overall width, 760 mm height | 4080 section, placement in front of deck |
-| `build_side_arm` | Pro Rig (642626) | 600 mm arm, 313 mm dimension | arm height, leg position, top plate |
-| `build_seat_rails` | Pro Rig (642626) | — | 2 x 560 mm 4040 rails, brackets, handle |
+| `build_monitor_stand` | Elite drawing / 682564 | 1410 overall width, 1250 height, 1020 arm height, 1250 upright spacing, 850 feet, 110 deg / 580 side arms, 650 centre arm | all 4080: 2 feet, 2 uprights, crossbar, THREE arms, 3 VESA plates |
+| `build_uprights` | Pro Rig drawing | 660 overall width, 760 height, 570 from rear end | 4080, Y = 800..880 |
+| `build_side_arm` | Pro Rig drawing | 600 mm arm, 313 mm arm centre height, 80 mm section | 4040 leg 153 mm at Y = 260..300, top plate |
+| `build_seat_rails` | Pro Rig drawing | pixel-measured 2 x 500 mm rails from the front end | brackets, handle |
 | `build_pc_shelf` | 682572 | 600 x 288 mm shelf plate | mounting arm layout |
 
 Still photo-only (next candidates): Pista/Corsa/Varano seats, seat slider/brackets,

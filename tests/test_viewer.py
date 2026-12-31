@@ -16,7 +16,6 @@ EXPECTED_NODES = {
     "rig_frame",
     "rig_crossbars",
     "rig_deck",
-    "rig_mounts",
     "uprights",
     "wheel_mount",
     "side_arm",

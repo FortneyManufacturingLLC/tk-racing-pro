@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-only
+﻿# SPDX-License-Identifier: GPL-3.0-only
 """Generate the GLB assets for the shared FortneyMFG hardware viewer.
 
 The viewer engine lives in https://github.com/FortneyManufacturingLLC/hardware-viewer;
@@ -10,7 +10,7 @@ Run from the repository root::
     uv run python tools/generate_viewer_models.py
 
 Two GLBs are written, one per colourway, each containing the same world-placed
-nodes: ``rig_frame``, ``rig_crossbars``, ``rig_deck``, ``rig_mounts`` plus the
+nodes: ``rig_frame``, ``rig_crossbars``, ``rig_deck`` plus the
 modelled accessories ``wheel_mount``, ``bottom_mount_wheel_deck``,
 ``keyboard_tray``, ``mouse_tray``, ``cup_holder``, ``phone_holder`` and
 ``monitor_stand``.  Accessory placement is a display mock-up; see
@@ -24,7 +24,7 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
-from build123d import Compound, Location, Part, export_stl
+from build123d import Box, Compound, Location, Part, export_stl
 from pygltflib import (
     GLTF2,
     Accessor,
@@ -44,6 +44,7 @@ from tk_racing_pro.accessories import (
     build_bottom_mount_wheel_deck,
     build_cup_holder,
     build_keyboard_tray,
+    build_monitor_stand,
     build_mouse_tray,
     build_pc_shelf,
     build_phone_holder,
@@ -63,7 +64,6 @@ NODE_ORDER = (
     "rig_frame",
     "rig_crossbars",
     "rig_deck",
-    "rig_mounts",
     "uprights",
     "wheel_mount",
     "side_arm",
@@ -83,7 +83,6 @@ MATERIALS: dict[str, dict[str, tuple[str, tuple[float, float, float], float, flo
         "rig_frame": ("frame_black_anodized", (0.045, 0.048, 0.053), 0.78, 0.42),
         "rig_crossbars": ("crossbar_black", (0.068, 0.072, 0.078), 0.78, 0.42),
         "rig_deck": ("deck_black", (0.030, 0.032, 0.037), 0.75, 0.40),
-        "rig_mounts": ("mount_orange", (0.72, 0.34, 0.08), 0.55, 0.38),
         "uprights": ("uprights_black", (0.045, 0.048, 0.053), 0.78, 0.42),
         "wheel_mount": ("wheel_mount_steel", (0.13, 0.14, 0.16), 0.65, 0.44),
         "side_arm": ("side_arm_black", (0.050, 0.053, 0.058), 0.78, 0.42),
@@ -100,7 +99,6 @@ MATERIALS: dict[str, dict[str, tuple[str, tuple[float, float, float], float, flo
         "rig_frame": ("frame_green_anodized", (0.030, 0.235, 0.095), 0.72, 0.40),
         "rig_crossbars": ("crossbar_green", (0.045, 0.27, 0.11), 0.72, 0.40),
         "rig_deck": ("deck_green", (0.026, 0.21, 0.085), 0.72, 0.40),
-        "rig_mounts": ("mount_yellow", (0.80, 0.56, 0.055), 0.55, 0.38),
         "uprights": ("uprights_green", (0.030, 0.235, 0.095), 0.72, 0.40),
         "wheel_mount": ("wheel_mount_green", (0.038, 0.24, 0.095), 0.68, 0.42),
         "side_arm": ("side_arm_green", (0.032, 0.24, 0.095), 0.72, 0.40),
@@ -135,11 +133,14 @@ def _node_shapes() -> dict[str, list[Part]]:
     instances = build_instances(VARIANTS["standard"])
     bodies = [inst.body for inst in instances]
 
-    wheel_mount = _frame(
+    wheel_plate = _frame(
         build_wheel_mount_plate(),
-        (290.0, 1018.0, 540.0),
+        (290.0, 680.0, 580.0),
         (1, 0, 0), (0, 0, 1), (0, -1, 0),
     )
+    # two side brackets joining the plate (Y ~ 680..750) to the uprights (front face Y = 800)
+    brackets = [Box(12.0, 116.0, 105.0).translate((x, 742.0, 622.0)) for x in (0.0, 580.0)]
+    wheel_mount = Compound(children=[wheel_plate, *brackets], label="wheel-mount")
     bottom_deck = _frame(
         build_bottom_mount_wheel_deck(),
         (290.0, 1150.0, 242.0),
@@ -165,20 +166,14 @@ def _node_shapes() -> dict[str, list[Part]]:
         (-205.0, 880.0, 540.0),
         (1, 0, 0), (0, 1, 0), (0, 0, 1),
     )
-    # Monitor stand faces the driver: rotate 180 deg about Z, then place behind the deck.
-    stand_local = _stand_compound()
-    stand = _frame(
-        stand_local,
-        (290.0, 1640.0, 0.0),
-        (-1, 0, 0), (0, -1, 0), (0, 0, 1),
-    )
+    # Monitor stand is modelled directly in the assembly frame (feet Y 600..1450).
+    stand = build_monitor_stand()
 
     return {
-        # instance order: 1,2,3,4,5 = rails + crossmembers
-        "rig_frame": [bodies[i] for i in (1, 2, 3, 4, 5)],
-        "rig_crossbars": [bodies[i] for i in (10, 11)],
-        "rig_deck": [bodies[i] for i in (7, 8, 9)],
-        "rig_mounts": [bodies[i] for i in (0, 6)],
+        # instance order: 0..4 = rails + crossmembers; 5,6 = side plates; 7 = top plate
+        "rig_frame": [bodies[i] for i in (0, 1, 2, 3, 4)],
+        "rig_crossbars": [bodies[i] for i in (8, 9)],
+        "rig_deck": [bodies[i] for i in (5, 6, 7)],
         "uprights": [build_uprights()],
         "wheel_mount": [wheel_mount],
         "side_arm": [build_side_arm()],
@@ -191,13 +186,6 @@ def _node_shapes() -> dict[str, list[Part]]:
         "phone_holder": [phone],
         "monitor_stand": [stand],
     }
-
-
-def _stand_compound() -> Compound:
-    from tk_racing_pro.accessories import build_monitor_stand
-
-    stand = build_monitor_stand()
-    return stand if isinstance(stand, Compound) else Compound(children=[stand])
 
 
 def _tessellate(shapes, linear_mm: float, angular: float):

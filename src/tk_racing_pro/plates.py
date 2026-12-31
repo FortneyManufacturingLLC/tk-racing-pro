@@ -1,10 +1,8 @@
 # SPDX-License-Identifier: CERN-OHL-S-2.0
 """Aluminium plate parts for the TK Racing Pro.
 
-Three unique plates make up the rig:
+Two unique plates make up the rig:
 
-* :func:`build_mount_plate` - 118.9 x 154.3 x 6.35 mm rounded plate, 6 x Ø6.35
-  holes (2 off: one horizontal in the wheel deck, one vertical on the left rail)
 * :func:`build_side_plate` - 10 mm side plate, 360 x 160 mm envelope with the
   rounded underside lobe, 60° heel, slots and Ø10 holes (2 off, identical)
 * :func:`build_top_plate` - 10 mm wheel-deck top plate, 600 x 360 mm with 12
@@ -29,7 +27,6 @@ from build123d import (
     Mode,
     Part,
     Rectangle,
-    RectangleRounded,
     SlotCenterToCenter,
     Wire,
     extrude,
@@ -37,10 +34,8 @@ from build123d import (
 )
 
 from .params import (
-    MOUNT_PLATE,
     SIDE_PLATE,
     TOP_PLATE,
-    MountPlateParams,
     SidePlateParams,
     SlotParams,
     TopPlateParams,
@@ -56,22 +51,6 @@ def _slot_into_sketch(slot: SlotParams) -> None:
             rotation=0.0 if slot.axis == "x" else 90.0,
             mode=Mode.SUBTRACT,
         )
-
-
-def build_mount_plate(params: MountPlateParams = MOUNT_PLATE) -> Part:
-    """Build the 6.35 mm mounting plate (local XY = plate face, +Z = thickness)."""
-    with BuildPart() as part:
-        with BuildSketch():
-            RectangleRounded(
-                params.width_mm,
-                params.height_mm,
-                params.corner_radius_mm,
-                align=(Align.MIN, Align.MIN),
-            )
-            with Locations(*params.hole_positions_mm):
-                Circle(params.hole_diameter_mm / 2.0, mode=Mode.SUBTRACT)
-        extrude(amount=params.thickness_mm)
-    return part.part
 
 
 def _side_plate_outer_face(params: SidePlateParams) -> Face:
@@ -165,4 +144,4 @@ def build_top_plate(params: TopPlateParams = TOP_PLATE) -> Part:
     return part.part
 
 
-__all__ = ["build_mount_plate", "build_side_plate", "build_top_plate"]
+__all__ = ["build_side_plate", "build_top_plate"]
