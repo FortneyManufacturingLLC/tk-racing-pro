@@ -34,6 +34,30 @@ The model is a reference/measurement baseline, not a product. Fortney's own modi
 to this rig live in the separate [`sim-rig`](https://github.com/FortneyManufacturingLLC/sim-rig)
 repository, which builds on this reference.
 
+## Interactive 3D viewer
+
+Open [`docs/index.html`](docs/index.html) in a browser (works offline from disk, or via
+GitHub Pages with `.github/workflows/pages.yml`) - it is the self-contained FortneyMFG
+[`hardware-viewer`](https://github.com/FortneyManufacturingLLC/hardware-viewer) page.
+The same file is also written to `exports/tk-racing-pro-viewer.html`.
+
+What you can do in it:
+
+- Switch **Colourway** between the black **Pro Rig** and the green/yellow **Elite Rig**.
+- Toggle 15 scene nodes: base frame, 4040 crossbars, wheel deck plates, mount plates,
+  uprights, wheel mount plate, side arm, seat rails, computer shelf, keyboard tray, mouse
+  tray, cup holder, phone holder, bottom-mount wheel deck and triple monitor stand.
+- Use the **presets** (Pro Rig - black, Elite Rig - green / yellow, Base only, Everything)
+  and the **Explode** slider for a lifted view. Drag to orbit, scroll to zoom, PNG export.
+
+The viewer assets are `viewer.json`, `models/tk-racing-pro-black.glb` and
+`models/tk-racing-elite-green-yellow.glb`. Regenerate them with:
+
+```powershell
+uv run python tools/generate_viewer_models.py
+python ../hardware-viewer/tools/build_viewer.py viewer.json
+```
+
 ## What is in the rig
 
 | Part key | Qty | Envelope (mm) | Volume each (mm³) | Where it goes |
@@ -137,24 +161,29 @@ copies live in the ignored `reference/product-photos/` folder.
 [`accessories.py`](src/tk_racing_pro/accessories.py) turns the visible accessories
 into approximate parametric blockouts (clearly marked *not for fabrication*):
 
-| Builder | Accessory | Published dims used |
+| Builder | Accessory / superstructure | Published dims used |
 |---|---|---|
 | `build_keyboard_tray()` | Keyboard Tray (682566), green or black | 573 x 189 mm tray, 120 mm bracket |
 | `build_mouse_tray()` | Mouse Tray (682569), black or green | 300 mm width |
 | `build_cup_holder()` | Cup Holder (682567) | estimated O90 x 120 mm, 3-hole tab |
 | `build_phone_holder()` | Phone Holder (682568) | estimated 150 x 85 mm |
-| `build_wheel_mount_plate()` | Pro Rig wheel mount plate | estimated 440 x 150 mm trapezoid, O95 bore |
+| `build_wheel_mount_plate()` | Pro Rig wheel mount plate | estimated 576 x 150 mm trapezoid, O95 bore |
 | `build_bottom_mount_wheel_deck()` | Bottom Mount Wheel Deck (682571) | estimated 440 x 140 mm plate |
 | `build_monitor_stand()` | Triple Monitor Stand (682564/682573/682565) | 1410 mm wide x 1290 mm high |
+| `build_uprights()` | Pro Rig uprights (pair) | 2 x 40 x 80 x 760 mm, overall width 660 mm |
+| `build_side_arm()` | Side mount / wheel mount support | 600 mm 4080 arm + 193 mm 4040 leg + top plate |
+| `build_seat_rails()` | Seat bracket rails + pull handle | estimated 2 x 560 mm 4040 rails |
+| `build_pc_shelf()` | Computer Shelf (682572) | 600 x 288 mm slotted plate on two arms |
 
-`ACCESSORY_CATALOG` and `RIG_COLORWAYS` (Pro black vs Elite green/yellow) provide the
-metadata for the planned interactive viewer built on the shared
-[`hardware-viewer`](https://github.com/FortneyManufacturingLLC/hardware-viewer), with
-per-part show/hide toggles.  Accessory STEP exports go to `exports/accessories/`.
+`ACCESSORY_CATALOG` and `RIG_COLORWAYS` (Pro black vs Elite green/yellow) feed the
+interactive viewer (`viewer.json` + `models/*.glb` + `docs/index.html`), which has
+per-node show/hide toggles.  Accessory and superstructure STEP exports go to
+`exports/accessories/`.
 
-Remaining photo-only accessories (seats, computer shelf, seat slider/brackets and the
-flight-sim mounts) and the full Pro Rig superstructure (uprights, wheel plate, side
-arm, seat bracket) are listed in the research doc as next modeling candidates.
+Remaining photo-only accessories (Pista/Corsa/Varano seats, seat slider, flight-sim mounts,
+triple monitor mount) are listed in the research doc as next modeling candidates; the
+superstructure and accessory blockouts above are still approximate and need real-part
+measurement before any fabrication use.
 
 ## Fidelity against the Fusion capture
 
@@ -207,7 +236,8 @@ the wheel-deck end, +Z up, origin at the front-left-bottom corner of the base fr
 |---|---|
 | `exports/tk-racing-pro.step` | Complete 12-body rig assembly |
 | `exports/parts/<part-key>.step` | One STEP per unique part (six files) |
-| `exports/accessories/<key>.step` | Approximate accessory blockouts (seven files) |
+| `exports/accessories/<key>.step` | Approximate accessory and superstructure blockouts |
+| `exports/tk-racing-pro-viewer.html` | Self-contained interactive 3D viewer (same as `docs/index.html`) |
 | `exports/metrics.json` | Volume, area, bounding box and solid count for the assembly, parts and accessories |
 | `exports/bom.json` | Bill of materials with quantities and materials |
 
@@ -219,9 +249,14 @@ the wheel-deck end, +Z up, origin at the front-left-bottom corner of the base fr
 | `src/tk_racing_pro/profiles.py` | Reusable 4040 / 4080 / 40120 extrusion builders |
 | `src/tk_racing_pro/profile_sections.py` | Measured 2-D cross-sections of the vendor profiles |
 | `src/tk_racing_pro/plates.py` | The three aluminium plate builders |
-| `src/tk_racing_pro/accessories.py` | Approximate accessory models, catalog and colourways |
+| `src/tk_racing_pro/accessories.py` | Approximate accessory + superstructure models, catalog and colourways |
 | `src/tk_racing_pro/model.py` | Placement of all twelve bodies + BOM |
 | `src/tk_racing_pro/export.py` | Regenerates `exports/` (STEP, metrics, BOM) |
+| `tools/generate_viewer_models.py` | Builds `models/tk-racing-*.glb` from build123d for the viewer |
+| `viewer.json` | Shared hardware-viewer manifest (controls, layers, presets, explode) |
+| `models/` | Colourway GLB assets for the viewer |
+| `docs/index.html` | Built self-contained viewer page (GitHub Pages artifact) |
+| `.github/workflows/pages.yml` | Calls the reusable hardware-viewer Pages workflow |
 | `tests/` | Profile, plate, assembly and 1:1 reference regression tests |
 | `reference/fusion-v1.0/Sim Rig.step` | Untouched Fusion 360 capture (verification fixture only) |
 | `docs/PRODUCT_RESEARCH.md` | Original TK Racing product/accessory research and photo links |

@@ -12,7 +12,11 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pytest>=8"]
+dev = [
+    "numpy>=2.4.6",
+    "pygltflib>=1.16.5",
+    "pytest>=8",
+]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/tk_racing_pro"]

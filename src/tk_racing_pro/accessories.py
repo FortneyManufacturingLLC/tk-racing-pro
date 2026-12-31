@@ -26,16 +26,32 @@ from build123d import (
     BuildSketch,
     Compound,
     Cylinder,
+    Location,
     Locations,
     Mode,
     Part,
     Plane,
     Polygon,
     RectangleRounded,
+    Sphere,
     extrude,
 )
 
 from .profiles import profile_4040, profile_4080
+
+
+def _placed(shape, origin, ex, ey, ez):
+    """Return ``shape`` placed in the rigid frame (origin, ex, ey, ez)."""
+    from OCP.gp import gp_Trsf
+    from OCP.TopLoc import TopLoc_Location
+
+    trsf = gp_Trsf()
+    trsf.SetValues(
+        ex[0], ey[0], ez[0], origin[0],
+        ex[1], ey[1], ez[1], origin[1],
+        ex[2], ey[2], ez[2], origin[2],
+    )
+    return shape.moved(Location(TopLoc_Location(trsf)))
 
 
 @dataclass(frozen=True)
@@ -88,7 +104,7 @@ ACCESSORY_CATALOG: tuple[AccessorySpec, ...] = (
         "TK Racing Pro Rig wheel mount plate",
         "642626 (included)",
         "modelled (approx)",
-        "approx 440 x 150 x 4",
+        "approx 576 x 150 x 4",
         "Trapezoid front-mount plate between the uprights: O95 centre bore, radial and "
         "horizontal slots, side cutouts, bolt-on side brackets.",
     ),
@@ -112,12 +128,37 @@ ACCESSORY_CATALOG: tuple[AccessorySpec, ...] = (
         "1410 x 253 x 1290 mm.",
     ),
     AccessorySpec(
-        "computer-shelf",
+        "pc-shelf",
         "TK Racing Simulator Computer Shelf - Tony Kanaan Edition",
         "682572",
-        "photo only",
+        "modelled (approx)",
         "676 x 288 x 500 (published)",
-        "Slotted shelf plate on upright arms; see product photo.",
+        "Slotted shelf plate on upright arms; plate modelled 600 x 288 mm on two arms.",
+    ),
+    AccessorySpec(
+        "uprights",
+        "TK Racing Pro Rig uprights (pair)",
+        "642626 (included)",
+        "modelled (approx)",
+        "2 x 40 x 80 x 760",
+        "Vertical 4080 posts either side of the deck, carrying the wheel mount plate.",
+    ),
+    AccessorySpec(
+        "side-arm",
+        "TK Racing Pro Rig side mount / wheel mount support",
+        "642626 (included)",
+        "modelled (approx)",
+        "600 arm + 193 leg",
+        "4080 horizontal arm from the right upright with a 4040 leg to the base rail "
+        "and a shifter/handbrake top plate.",
+    ),
+    AccessorySpec(
+        "seat-rails",
+        "TK Racing Pro Rig seat bracket rails + pull handle",
+        "642626 (included)",
+        "modelled (approx)",
+        "2 x 560 rails",
+        "Two 4040 seat rails inside the base frame with mounting brackets and a U pull handle.",
     ),
     AccessorySpec(
         "triple-monitor-mount",
@@ -345,10 +386,10 @@ def build_phone_holder(
 
 
 def build_wheel_mount_plate(
-    width_mm: float = 440.0,
+    width_mm: float = 576.0,
     height_mm: float = 150.0,
-    top_width_mm: float = 280.0,
-    shoulder_height_mm: float = 55.0,
+    top_width_mm: float = 340.0,
+    shoulder_height_mm: float = 62.0,
     thickness_mm: float = 4.0,
     center_bore_mm: float = 95.0,
 ) -> Part:
@@ -396,9 +437,9 @@ def build_wheel_mount_plate(
         # four horizontal slots each side + two angled side cutouts
         for sx in (-1.0, 1.0):
             for yy in (cy - 42.0, cy - 16.0, cy + 10.0, cy + 36.0):
-                with Locations((sx * 118.0, yy, thickness_mm / 2.0)):
+                with Locations((sx * 150.0, yy, thickness_mm / 2.0)):
                     Box(54.0, 10.0, thickness_mm * 2.0, mode=Mode.SUBTRACT)
-            with Locations((sx * 178.0, cy, thickness_mm / 2.0)):
+            with Locations((sx * 222.0, cy, thickness_mm / 2.0)):
                 Box(
                     52.0,
                     24.0,
@@ -409,9 +450,9 @@ def build_wheel_mount_plate(
         # side mounting flanges with two bolt holes each (overlapped into the plate)
         for sx in (-1.0, 1.0):
             fx = sx * (w2 + 1.0 - thickness_mm / 2.0)
-            with Locations((fx, sh * 0.5 - 10.0, -30.0)):
-                Box(thickness_mm, 110.0, 80.0)
-            for yy in (18.0, 42.0):
+            with Locations((fx, 46.0, -30.0)):
+                Box(thickness_mm, 70.0, 80.0)
+            for yy in (30.0, 62.0):
                 with Locations((fx, yy, -30.0)):
                     Cylinder(
                         radius=5.0,
@@ -492,6 +533,105 @@ def build_bottom_mount_wheel_deck(
     return bp.part
 
 
+def build_uprights(height_mm: float = 760.0, upright_depth_mm: float = 80.0) -> Compound:
+    """Pair of Pro Rig upright 4080 posts (40 x 80 x height) either side of the deck.
+
+    World/assembly frame: left post X = -40..0, right post X = 580..620 (so the
+    overall rig width is 660 mm), Y = 1090 - 80 .. 1090 (just in front of the deck
+    box in our capture), Z = 0..height.  Approximate product reconstruction.
+    """
+    parts = []
+    for x0 in (-40.0, 580.0):
+        post = _placed(
+            profile_4080(height_mm),
+            (x0, 1090.0, 0.0),
+            (0, -1, 0), (1, 0, 0), (0, 0, 1),
+        )
+        parts.append(post)
+    return Compound(children=parts, label="uprights")
+
+
+def build_side_arm(
+    arm_length_mm: float = 600.0,
+    arm_z_bottom_mm: float = 313.0,
+    leg_height_mm: float = 193.0,
+) -> Compound:
+    """Pro Rig side mount / wheel mount support arm, world/assembly frame.
+
+    A 4080 beam runs forward from the right upright (X = 540..580, Y = 410..1010,
+    Z = 313..393) with a 4040 support leg down to the right base rail
+    (Y = 430..470, Z = 120..313) and a drilled shifter/handbrake top plate.
+    Proportions estimated from the product photos and dimension drawing.
+    """
+    beam = _placed(
+        profile_4080(arm_length_mm),
+        (540.0, 1010.0 - arm_length_mm, arm_z_bottom_mm),
+        (0, 0, 1), (1, 0, 0), (0, 1, 0),
+    )
+    leg = _placed(
+        profile_4040(leg_height_mm),
+        (540.0, 430.0, 120.0),
+        (1, 0, 0), (0, 1, 0), (0, 0, 1),
+    )
+    plate = Box(110.0, 90.0, 4.0).translate((560.0, 520.0, arm_z_bottom_mm + 82.0))
+    for dx in (-35.0, 35.0):
+        for dy in (-25.0, 25.0):
+            hole = Cylinder(radius=4.5, height=12.0).translate(
+                (560.0 + dx, 520.0 + dy, arm_z_bottom_mm + 82.0)
+            )
+            plate = plate - hole
+    return Compound(children=[beam, leg, plate], label="side-arm")
+
+
+def build_seat_rails(length_mm: float = 560.0) -> Compound:
+    """Pro Rig seat bracket rails and U pull handle, world/assembly frame.
+
+    Two 4040 rails (X = 40..80 and 500..540, Y = 40..600, Z = 125..165) with
+    mounting blocks and a bent pull handle above them.  Approximate.
+    """
+    parts: list[Part] = []
+    for x0 in (40.0, 500.0):
+        rail = _placed(
+            profile_4040(length_mm),
+            (x0, 40.0 + length_mm, 125.0),
+            (1, 0, 0), (0, 0, 1), (0, -1, 0),
+        )
+        parts.append(rail)
+        cx = x0 + 8.0 if x0 < 290.0 else x0 + 32.0
+        for y in (80.0, 40.0 + length_mm - 50.0):
+            parts.append(Box(48.0, 60.0, 18.0).translate((cx, y, 121.0)))
+    # U pull handle lying above the rails near their rear ends
+    z = 174.0
+    parts.append(Cylinder(radius=4.0, height=340.0, rotation=(0, 90, 0)).translate((300.0, 640.0, z)))
+    for x in (130.0, 470.0):
+        parts.append(Cylinder(radius=4.0, height=80.0, rotation=(90, 0, 0)).translate((x, 600.0, z)))
+        parts.append(Sphere(radius=4.0).translate((x, 640.0, z)))
+    return Compound(children=parts, label="seat-rails")
+
+
+def build_pc_shelf() -> Compound:
+    """Elite-Rig computer shelf: slotted 600 x 288 mm plate on two bracket arms.
+
+    Published overall envelope 676 x 288 x 500 mm; the shelf plate is modelled at
+    Z = 500..504 above the wheel deck with two vertical support arms down to the
+    top plate level.  World/assembly frame, approximate.
+    """
+    with BuildPart() as bp:
+        with BuildSketch(Plane.XY):
+            RectangleRounded(600.0, 288.0, 12.0, align=(Align.MIN, Align.MIN))
+        extrude(amount=4.0)
+        for yy in (44.0, 104.0, 184.0, 244.0):
+            for cx in (175.0, 425.0):
+                with Locations((cx, yy, 2.0)):
+                    Box(210.0, 10.0, 8.0, mode=Mode.SUBTRACT)
+    plate = _placed(bp.part, (-10.0, 1150.0, 500.0), (1, 0, 0), (0, 1, 0), (0, 0, 1))
+    arms = [
+        Box(4.0, 90.0, 330.0).translate((x, 1250.0, 335.0))
+        for x in (80.0, 500.0)
+    ]
+    return Compound(children=[plate, *arms], label="pc-shelf")
+
+
 def build_monitor_stand(
     width_mm: float = 1410.0,
     height_mm: float = 1290.0,
@@ -563,6 +703,10 @@ def build_accessories() -> dict[str, Part | Compound]:
         "wheel-mount": build_wheel_mount_plate(),
         "bottom-mount-wheel-deck": build_bottom_mount_wheel_deck(),
         "monitor-stand": build_monitor_stand(),
+        "uprights": build_uprights(),
+        "side-arm": build_side_arm(),
+        "seat-rails": build_seat_rails(),
+        "pc-shelf": build_pc_shelf(),
     }
 
 
@@ -577,7 +721,11 @@ __all__ = [
     "build_keyboard_tray",
     "build_monitor_stand",
     "build_mouse_tray",
+    "build_pc_shelf",
     "build_phone_holder",
+    "build_seat_rails",
+    "build_side_arm",
+    "build_uprights",
     "build_wheel_mount_plate",
     "elite_rig_image_url",
     "pro_rig_image_url",

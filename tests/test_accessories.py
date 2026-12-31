@@ -24,6 +24,10 @@ def test_accessory_builds_valid_geometry(key: str) -> None:
         "wheel-mount": acc.build_wheel_mount_plate,
         "bottom-mount-wheel-deck": acc.build_bottom_mount_wheel_deck,
         "monitor-stand": acc.build_monitor_stand,
+        "uprights": acc.build_uprights,
+        "side-arm": acc.build_side_arm,
+        "seat-rails": acc.build_seat_rails,
+        "pc-shelf": acc.build_pc_shelf,
     }
     shape = builders[key]()
     assert shape.is_valid

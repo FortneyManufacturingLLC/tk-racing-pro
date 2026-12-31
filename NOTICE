@@ -14,12 +14,15 @@ Fortney Manufacturing LLC. No alternative commercial license is currently
 offered (see COMMERCIAL_LICENSING.md).
 
 First-party material (owned or controlled by Fortney Manufacturing LLC):
-  - Original CAD reconstruction and outputs - exports/ (STEP, metrics, BOM),
-    the 1:1 verification capture (reference/fusion-v1.0/), rendered views
-    (docs/images/) and the geometry source that defines the reconstruction
-    (src/tk_racing_pro/model.py, params.py, profiles.py, profile_sections.py,
-    plates.py, accessories.py) and product research notes (docs/PRODUCT_RESEARCH.md):
+  - CAD reconstruction, Fortney modifications and outputs - exports/ (STEP,
+    metrics, BOM, viewer HTML), the viewer GLB assets (models/), the 1:1
+    verification capture (reference/fusion-v1.0/), rendered views (docs/images/)
+    and the geometry source (src/tk_racing_pro/model.py, params.py, profiles.py,
+    profile_sections.py, plates.py, accessories.py) and product research notes
+    (docs/PRODUCT_RESEARCH.md):
         CERN-OHL-S-2.0  (LICENSE, LICENSES/CERN-OHL-S-2.0.txt)
+  - Viewer manifest and viewer page configuration (viewer.json, tools/):
+        GPL-3.0-only    (LICENSES/GPL-3.0-only.txt)
   - Python software - src/tk_racing_pro/export.py and other scripts, tests/ and
     workflows:
         GPL-3.0-only    (LICENSES/GPL-3.0-only.txt)

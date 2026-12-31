@@ -146,23 +146,29 @@ Micro Center brand page snapshot listing all TK Racing items (archived 2025-03-3
 | `build_wheel_mount_plate` | Pro Rig (642626) | — | 440 x 150 trapezoid, O95 bore, slots, flanges |
 | `build_bottom_mount_wheel_deck` | 682571 | — | 440 x 140 plate, cutouts, hole pattern, wings |
 | `build_monitor_stand` | 682564 / 682565 | 1410 mm width, 1290 mm height | 600 mm feet, upright spacing, crossbar height, 3 VESA plates |
+| `build_uprights` | Pro Rig (642626) | 660 mm overall width, 760 mm height | 4080 section, placement in front of deck |
+| `build_side_arm` | Pro Rig (642626) | 600 mm arm, 313 mm dimension | arm height, leg position, top plate |
+| `build_seat_rails` | Pro Rig (642626) | — | 2 x 560 mm 4040 rails, brackets, handle |
+| `build_pc_shelf` | 682572 | 600 x 288 mm shelf plate | mounting arm layout |
 
-Still photo-only (next candidates): Pista/Corsa/Varano seats, computer shelf, seat
-slider/brackets, flight-sim arms, and the Pro Rig superstructure (uprights, side arm,
-seat bracket) that sits on top of the base frame in our Fusion capture.
+Still photo-only (next candidates): Pista/Corsa/Varano seats, seat slider/brackets,
+flight-sim arms, the steel single/triple monitor mount (682573).
 
 `ACCESSORY_CATALOG` and `RIG_COLORWAYS` in `accessories.py` carry the metadata the
-future interactive viewer will need for part toggles and the black / green-yellow
-colourways.
+interactive viewer uses for part toggles and the black / green-yellow colourways.
 
-## 4. Viewer plan (next)
+## 4. Interactive viewer
 
-Use the shared [`hardware-viewer`](https://github.com/FortneyManufacturingLLC/hardware-viewer)
-to publish `docs/index.html` with:
+`viewer.json` + `models/tk-racing-pro-black.glb` / `tk-racing-elite-green-yellow.glb`
+build the self-contained page `docs/index.html` (and
+`exports/tk-racing-pro-viewer.html`) with the shared
+[`hardware-viewer`](https://github.com/FortneyManufacturingLLC/hardware-viewer):
 
-- toggles for the rig, wheel-mount plate, trays, cup/phone holders, monitor stand,
-  seats and future accessories;
-- colourway switch (Pro black vs Elite green/yellow);
-- exploded / assembled views and per-part dimensions from `metrics.json`.
+- colourway select (Pro black / Elite green-yellow);
+- per-node show/hide checkboxes for the 15 rig, superstructure and accessory nodes;
+- presets (Pro Rig - black, Elite Rig - green/yellow, Base only, Everything) and an
+  Explode slider;
+- orbit/zoom, view buttons, PNG export, shareable URL state.
 
-The STEP exports of the modelled accessories are written to `exports/accessories/`.
+Regenerate with `uv run python tools/generate_viewer_models.py` followed by
+`python ../hardware-viewer/tools/build_viewer.py viewer.json`.
