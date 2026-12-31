@@ -23,6 +23,7 @@ from build123d import (
     Box,
     BuildPart,
     BuildSketch,
+    Circle,
     Compound,
     Cylinder,
     Location,
@@ -122,10 +123,10 @@ ACCESSORY_CATALOG: tuple[AccessorySpec, ...] = (
         "682564 / 682573 / 682565",
         "modelled (approx)",
         "1410 x 1077 x 1250",
-        "All-4080 triple monitor stand: 850 mm feet, 850 mm upright spacing, "
+        "All-4080 triple monitor stand: 850 mm feet, 805 mm upright spacing, "
         "crossbar, THREE 4080 arms (650 centre forward + 2 x 580 at 20 deg outward at "
-        "the uprights) at 1020..1100 mm height, three VESA plates; 1410 overall width, "
-        "measured from the Elite Rig drawing.",
+        "the uprights) at 1020..1100 mm height, three 220 x 220 VESA 100/200 plates "
+        "with concave scallops; 1410 overall width, measured from the product photos.",
     ),
     AccessorySpec(
         "pc-shelf",
@@ -637,48 +638,77 @@ def build_pc_shelf() -> Compound:
     return Compound(children=[plate, *arms], label="pc-shelf")
 
 
-def _vesa_plate(size_mm: float = 150.0, vesa_mm: float = 100.0) -> Part:
-    """Square VESA mounting plate in local XY (centred), 4 mm thick along Z."""
+def _vesa_plate(
+    size_mm: float = 220.0,
+    vesa_mm: float = 100.0,
+    vesa_outer_mm: float = 200.0,
+    thickness_mm: float = 4.0,
+) -> Part:
+    """Square VESA 100/200 mounting plate in local XY (centred), centred on Z.
+
+    Traced from the product photos: 220 mm square (200 mm VESA pattern fits at
+    +/-100 mm), rounded corners, a concave radius-55 scallop centred on each side
+    (80 mm wide, 18 mm deep), corner/edge holes plus the 100 x 100 and
+    200 x 200 VESA hole squares.
+    """
+    half = size_mm / 2.0
+    scallop_r = 55.0
+    scallop_off = half + 37.0  # chord 80 mm, sagitta 18 mm
     with BuildPart() as bp:
-        Box(size_mm, size_mm, 4.0)
-        for sx in (-1.0, 1.0):
-            for sy in (-1.0, 1.0):
-                with Locations((sx * vesa_mm / 2.0, sy * vesa_mm / 2.0, 0.0)):
-                    Cylinder(radius=4.5, height=12.0, mode=Mode.SUBTRACT)
-    return bp.part
+        with BuildSketch(Plane.XY):
+            RectangleRounded(size_mm, size_mm, 10.0)
+            for sx, sy in ((0.0, 1.0), (0.0, -1.0), (1.0, 0.0), (-1.0, 0.0)):
+                with Locations((sx * scallop_off, sy * scallop_off)):
+                    Circle(scallop_r, mode=Mode.SUBTRACT)
+        extrude(amount=thickness_mm)
+        # VESA 200 and 100 hole squares
+        for sq, dia in ((vesa_outer_mm, 7.0), (vesa_mm, 8.5)):
+            for sx in (-1.0, 1.0):
+                for sy in (-1.0, 1.0):
+                    with Locations((sx * sq / 2.0, sy * sq / 2.0, thickness_mm / 2.0)):
+                        Cylinder(radius=dia / 2.0, height=thickness_mm * 3.0, mode=Mode.SUBTRACT)
+        # extra perimeter holes flanking the scallops (as on the product plates)
+        for hx, hy in (
+            (32.0, 84.0), (-32.0, 84.0), (32.0, -84.0), (-32.0, -84.0),
+            (84.0, 32.0), (84.0, -32.0), (-84.0, 32.0), (-84.0, -32.0),
+        ):
+            with Locations((hx, hy, thickness_mm / 2.0)):
+                Cylinder(radius=3.25, height=thickness_mm * 3.0, mode=Mode.SUBTRACT)
+    return bp.part.translate((0.0, 0.0, -thickness_mm / 2.0))
 
 
 def build_monitor_stand(
     center_x_mm: float = 290.0,
     height_mm: float = 1250.0,
     arm_z_mm: float = 1060.0,
-    upright_spacing_mm: float = 850.0,
+    upright_spacing_mm: float = 805.0,
     foot_length_mm: float = 850.0,
     foot_rear_y_mm: float = 1450.0,
     upright_y_mm: float = 1025.0,
     center_arm_length_mm: float = 650.0,
     side_arm_length_mm: float = 580.0,
     side_arm_angle_deg: float = 20.0,
-    plate_size_mm: float = 172.0,
+    plate_size_mm: float = 220.0,
 ) -> Compound:
     """TK Racing triple monitor stand, measured from the Elite Rig drawing.
 
     All members are 4080 extrusions.  World/assembly frame (X across, Y rear,
     Z up), built around the rig centre X = 290:
 
-    * two 850 mm feet on the floor from Y = 600 to 1450 at X = 290 +/- 425
-      (850 mm between feet centres, directly under the uprights), 80 mm wide x
+    * two 850 mm feet on the floor from Y = 600 to 1450 at X = 290 +/- 402.5
+      (805 mm between feet centres, directly under the uprights), 80 mm wide x
       40 mm tall;
     * two uprights 1210 mm long from the foot top (Z = 40) to Z = 1250, 40 x 80
       mm, at Y = 985..1065;
-    * one 850 mm crossbar between the uprights at arm height (Z = 1020..1100);
+    * one 805 mm crossbar between the uprights at arm height (Z = 1020..1100);
     * THREE 4080 monitor arms, all at Z = 1020..1100, one per monitor:
         - centre arm: 650 mm straight forward from the crossbar (Y 1025 -> 375);
         - left and right arms: 580 mm each, pivoting at the uprights and swung
           20 deg outward from forward (110 deg from the inward lateral line, as
-          dimensioned on the plan drawing), so the outer VESA plate centres sit
-          1250 mm apart and the overall width is 1410 mm;
-    * three VESA plates on the arm ends (100 x 100 hole pattern).
+          dimensioned on the plan drawing);
+    * three 220 x 220 x 4 mm VESA plates on the arm ends, with VESA 100 x 100
+      and 200 x 200 hole squares and the product's concave side scallops, giving
+      the published 1410 mm overall width.
     """
     parts: list[Part] = []
     s = math.sin(math.radians(side_arm_angle_deg))
