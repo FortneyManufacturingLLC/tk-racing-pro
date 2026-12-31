@@ -18,7 +18,7 @@ First-party material (owned or controlled by Fortney Manufacturing LLC):
     the 1:1 verification capture (reference/fusion-v1.0/), rendered views
     (docs/images/) and the geometry source that defines the reconstruction
     (src/tk_racing_pro/model.py, params.py, profiles.py, profile_sections.py,
-    plates.py):
+    plates.py, accessories.py) and product research notes (docs/PRODUCT_RESEARCH.md):
         CERN-OHL-S-2.0  (LICENSE, LICENSES/CERN-OHL-S-2.0.txt)
   - Python software - src/tk_racing_pro/export.py and other scripts, tests/ and
     workflows:

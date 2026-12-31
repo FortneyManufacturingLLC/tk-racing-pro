@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: GPL-3.0-only
+"""Checks for the reference accessory blockout models."""
+from __future__ import annotations
+
+import pytest
+
+from tk_racing_pro import accessories as acc
+
+
+def test_catalog_covers_every_modelled_accessory() -> None:
+    keys = [spec.key for spec in acc.ACCESSORY_CATALOG]
+    assert len(keys) == len(set(keys))
+    modelled = {spec.key for spec in acc.ACCESSORY_CATALOG if spec.status == "modelled (approx)"}
+    assert modelled == set(acc.build_accessories())
+
+
+@pytest.mark.parametrize("key", sorted(acc.build_accessories()))
+def test_accessory_builds_valid_geometry(key: str) -> None:
+    builders = {
+        "keyboard-tray": acc.build_keyboard_tray,
+        "mouse-tray": acc.build_mouse_tray,
+        "cup-holder": acc.build_cup_holder,
+        "phone-holder": acc.build_phone_holder,
+        "wheel-mount": acc.build_wheel_mount_plate,
+        "bottom-mount-wheel-deck": acc.build_bottom_mount_wheel_deck,
+        "monitor-stand": acc.build_monitor_stand,
+    }
+    shape = builders[key]()
+    assert shape.is_valid
+    assert len(shape.solids()) >= 1
+    bb = shape.bounding_box()
+    assert bb.size.X > 50 and bb.size.Y > 50 and bb.size.Z > 1
+
+
+def test_published_envelope_sizes() -> None:
+    tray = acc.build_keyboard_tray().bounding_box()
+    assert tray.size.X == pytest.approx(619.0, abs=1.0)  # 573 tray + bracket flange
+    assert tray.size.Y == pytest.approx(189.0, abs=1e-3)
+    stand = acc.build_monitor_stand().bounding_box()
+    assert (stand.size.X, stand.size.Y, stand.size.Z) == pytest.approx(
+        (1410.0, 600.0, 1290.0), abs=0.5
+    )
+
+
+def test_colorways_and_photo_links() -> None:
+    assert set(acc.RIG_COLORWAYS) == {"pro-black", "elite-green-yellow"}
+    assert acc.pro_rig_image_url(4).endswith("/642626_328385_04_front_zoom.jpg")
+    assert acc.elite_rig_image_url(8).endswith("/642625_328393_08_front_zoom.jpg")
+    assert acc.pro_rig_image_url(1).startswith(acc.CDN_BASE)

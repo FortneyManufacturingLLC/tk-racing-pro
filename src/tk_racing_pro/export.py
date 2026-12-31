@@ -16,12 +16,14 @@ from pathlib import Path
 
 from fortney_cad import export_step, shape_metrics
 
+from .accessories import build_accessories
 from .model import bom, build_assembly, build_parts
 from .params import VARIANTS
 
 ROOT = Path(__file__).resolve().parents[2]
 EXPORTS = ROOT / "exports"
 PARTS = EXPORTS / "parts"
+ACCESSORIES = EXPORTS / "accessories"
 
 
 def _write_json(path: Path, payload) -> None:
@@ -45,9 +47,17 @@ def main() -> int:
         part_metrics[key] = shape_metrics(part)
         print(f"wrote exports/parts/{key}.step ({part_metrics[key]['volume_mm3']} mm^3)")
 
+    acc_metrics: dict[str, dict] = {}
+    ACCESSORIES.mkdir(parents=True, exist_ok=True)
+    for key, acc in build_accessories().items():
+        export_step(acc, ACCESSORIES / f"{key}.step")
+        acc_metrics[key] = shape_metrics(acc)
+        print(f"wrote exports/accessories/{key}.step ({acc_metrics[key]['volume_mm3']} mm^3)")
+
     metrics = {
         "assembly": shape_metrics(assembly),
         "parts": part_metrics,
+        "accessories": acc_metrics,
     }
     _write_json(EXPORTS / "metrics.json", metrics)
     _write_json(EXPORTS / "bom.json", bom(params))

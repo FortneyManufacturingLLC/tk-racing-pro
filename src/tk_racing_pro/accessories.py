@@ -1,0 +1,584 @@
+# SPDX-License-Identifier: CERN-OHL-S-2.0
+"""Reference accessory models for the TK Racing Pro ecosystem.
+
+These are simplified, approximately dimensioned models of the TK Racing accessories
+sold alongside the Pro Rig and Elite Rig.  They document the accessory family,
+support layout studies and are intended to drive the future interactive viewer
+(show/hide toggles).  They are **not** dimensionally certified and should not be
+used for fabrication without measuring the real parts.
+
+Where Micro Center publishes overall dimensions those numbers are used as
+parameters; where only product photos are available the proportions are estimated
+from the photos and called out in each docstring.
+
+Catalog facts and source links live in ``docs/PRODUCT_RESEARCH.md``.
+"""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+
+from build123d import (
+    Align,
+    Axis,
+    Box,
+    BuildPart,
+    BuildSketch,
+    Compound,
+    Cylinder,
+    Locations,
+    Mode,
+    Part,
+    Plane,
+    Polygon,
+    RectangleRounded,
+    extrude,
+)
+
+from .profiles import profile_4040, profile_4080
+
+
+@dataclass(frozen=True)
+class AccessorySpec:
+    """Catalog entry describing one accessory."""
+
+    key: str
+    name: str
+    microcenter_product_id: str | None
+    status: str  # "modelled (approx)" | "photo only"
+    dimensions_mm: str
+    notes: str
+
+
+ACCESSORY_CATALOG: tuple[AccessorySpec, ...] = (
+    AccessorySpec(
+        "keyboard-tray",
+        "TK Racing Simulator Keyboard Tray - Tony Kanaan Edition",
+        "682566",
+        "modelled (approx)",
+        "573 x 189 x 120",
+        "Green or black anodized tray with adjustable side mount, Tony Kanaan signature.",
+    ),
+    AccessorySpec(
+        "mouse-tray",
+        "TK Racing Racing Mouse Tray - Tony Kanaan Edition",
+        "682569",
+        "modelled (approx)",
+        "300 x 240 x 4 pad",
+        "Black or green pad tray with two button-head screws and mount bracket.",
+    ),
+    AccessorySpec(
+        "cup-holder",
+        "TK Racing Cup Holder - Tony Kanaan Edition",
+        "682567",
+        "modelled (approx)",
+        "O90 x 120, tab 40 x 100",
+        "Black anodized cup cylinder with 3-hole T-slot mounting tab.",
+    ),
+    AccessorySpec(
+        "phone-holder",
+        "TK Racing Phone Holder - Tony Kanaan Edition",
+        "682568",
+        "modelled (approx)",
+        "150 x 85 x 40",
+        "Black or green clamp tray with clamp plate and pivot knob.",
+    ),
+    AccessorySpec(
+        "wheel-mount",
+        "TK Racing Pro Rig wheel mount plate",
+        "642626 (included)",
+        "modelled (approx)",
+        "approx 440 x 150 x 4",
+        "Trapezoid front-mount plate between the uprights: O95 centre bore, radial and "
+        "horizontal slots, side cutouts, bolt-on side brackets.",
+    ),
+    AccessorySpec(
+        "bottom-mount-wheel-deck",
+        "TK Racing Bottom Mount Wheel Deck",
+        "682571",
+        "modelled (approx)",
+        "approx 440 x 140 x 4",
+        "Flat wheelbase deck with rectangular cutouts, multi-brand hole pattern and "
+        "bent side mounting wings.",
+    ),
+    AccessorySpec(
+        "monitor-stand",
+        "TK Racing Single/Triple Monitor Stand - Tony Kanaan Edition",
+        "682564 / 682573 / 682565",
+        "modelled (approx)",
+        "approx 1410 x 600 x 1290",
+        "Freestanding profile monitor stand: two T-feet, two uprights, crossbar and "
+        "three VESA 100/200 plates. Published monitor-and-computer variant: "
+        "1410 x 253 x 1290 mm.",
+    ),
+    AccessorySpec(
+        "computer-shelf",
+        "TK Racing Simulator Computer Shelf - Tony Kanaan Edition",
+        "682572",
+        "photo only",
+        "676 x 288 x 500 (published)",
+        "Slotted shelf plate on upright arms; see product photo.",
+    ),
+    AccessorySpec(
+        "triple-monitor-mount",
+        "TK Racing Triple Monitor Stand - Tony Kanaan Edition",
+        "682564",
+        "photo only",
+        "-",
+        "Two T-feet, two uprights, crossbar with three VESA plates, black.",
+    ),
+    AccessorySpec(
+        "pista-seat",
+        "TK Racing Pista Gaming Racing Seat - Tony Kanaan Edition",
+        "642890",
+        "photo only",
+        "box 559 x 940 x 584 (published)",
+        "Fixed-back bucket seat, black with yellow panels and PISTA embroidery.",
+    ),
+    AccessorySpec(
+        "corsa-seat",
+        "TK Racing Corsa Gaming Seat - Tony Kanaan Edition",
+        "642891",
+        "photo only",
+        "-",
+        "Reclining gaming seat, black/green Tony Kanaan edition.",
+    ),
+    AccessorySpec(
+        "varano-seat",
+        "TK Racing Varano Gaming Seat",
+        "681742",
+        "photo only",
+        "531 W x 831 H (published)",
+        "Black seat with orange TK accents and harness slots.",
+    ),
+    AccessorySpec(
+        "seat-slider",
+        "TK Racing Simulator Seat Slider",
+        "681983",
+        "photo only",
+        "box 406 x 152 x 76 (published)",
+        "Universal dual-lock seat slider pair.",
+    ),
+    AccessorySpec(
+        "seat-brackets",
+        "TK Racing Simulator Seat Brackets",
+        "681982",
+        "photo only",
+        "-",
+        "Side-mount seat bracket set for 40-series profile.",
+    ),
+    AccessorySpec(
+        "flight-sim-mounts",
+        "TK Racing Flight Sim Mounts",
+        "686323 / 686324 / 686380 / 686382 / 686383 / 686385",
+        "photo only",
+        "-",
+        "Left/right arm, centre-post, yoke, throttle and joystick mounts for 40-series rigs.",
+    ),
+)
+
+#: Colourways of the two original TK Racing rigs found in the product research.
+RIG_COLORWAYS: dict[str, dict[str, str]] = {
+    "pro-black": {
+        "name": "TK Racing Pro Rig - Tony Kanaan Edition (black)",
+        "frame": "black anodized aluminium",
+        "trays": "black",
+        "product_id": "642626",
+    },
+    "elite-green-yellow": {
+        "name": "TK Racing Elite Rig - Tony Kanaan Edition (green / yellow)",
+        "frame": "green anodized aluminium",
+        "trays": "yellow-gold anodized aluminium",
+        "product_id": "642625",
+    },
+}
+
+CDN_BASE = "https://90a1c75758623581b3f8-5c119c3de181c9857fcb2784776b17ef.ssl.cf2.rackcdn.com"
+
+
+def pro_rig_image_url(n: int) -> str:
+    """Micro Center CDN URL of Pro Rig (black) product photo ``n`` (1..5)."""
+    return f"{CDN_BASE}/642626_328385_0{n}_front_zoom.jpg"
+
+
+def elite_rig_image_url(n: int) -> str:
+    """Micro Center CDN URL of Elite Rig (green/yellow) product photo ``n`` (1..8)."""
+    return f"{CDN_BASE}/642625_328393_0{n}_front_zoom.jpg"
+
+
+# ---------------------------------------------------------------------------
+# Builders (local frame: tray/deck in XY, thickness/height along +Z)
+# ---------------------------------------------------------------------------
+
+def build_keyboard_tray(
+    length_mm: float = 573.0,
+    depth_mm: float = 189.0,
+    overall_height_mm: float = 120.0,
+    thickness_mm: float = 4.0,
+) -> Part:
+    """Keyboard tray: 573 x 189 mm plate with a 120 mm side-mount bracket.
+
+    Published overall size: 573 W x 189 D x 120 H mm, 2.90 kg.  Tray lips and
+    bracket shape are estimated from the product photo.  Origin: lower-left corner
+    of the tray plate at Z = 0, plate top at +Z.
+    """
+    lip = 14.0
+    with BuildPart() as bp:
+        with BuildSketch(Plane.XY):
+            RectangleRounded(length_mm, depth_mm, 12.0, align=(Align.MIN, Align.MIN))
+        extrude(amount=thickness_mm)
+        # raised lips along the two long edges
+        with Locations((length_mm / 2.0, 4.0, thickness_mm + lip / 2.0)):
+            Box(length_mm, thickness_mm, lip)
+        with Locations((length_mm / 2.0, depth_mm - 4.0, thickness_mm + lip / 2.0)):
+            Box(length_mm, thickness_mm, lip)
+        # side-mount bracket: vertical riser at the left end + top flange
+        by = depth_mm * 0.42
+        with Locations((thickness_mm / 2.0, by, overall_height_mm / 2.0 - 2.0)):
+            Box(thickness_mm, 80.0, overall_height_mm - 4.0)
+        with Locations((-22.0, by, overall_height_mm - thickness_mm / 2.0 - 2.0)):
+            Box(48.0, 80.0, thickness_mm)
+        # two mount holes through the riser (along X)
+        for dy in (-22.0, 22.0):
+            with Locations((thickness_mm, by + dy, overall_height_mm * 0.72)):
+                Cylinder(
+                    radius=6.0,
+                    height=thickness_mm * 4.0,
+                    rotation=(0, 90, 0),
+                    mode=Mode.SUBTRACT,
+                )
+        # two fixing screws on the tray top
+        for x in (14.0, length_mm - 14.0):
+            with Locations((x, depth_mm - 16.0, thickness_mm + 3.0)):
+                Cylinder(radius=5.0, height=6.0)
+    return bp.part
+
+
+def build_mouse_tray(
+    width_mm: float = 300.0,
+    depth_mm: float = 240.0,
+    thickness_mm: float = 4.0,
+) -> Part:
+    """Mouse tray: ~300 x 240 mm pad with edge lip and two button-head screws.
+
+    Micro Center lists width 300 mm and thickness 3 mm; pad depth and bracket are
+    estimated from the product photo (the listed 64 mm depth appears to describe
+    the mounting lip).  Origin: lower-left corner of the pad at Z = 0.
+    """
+    with BuildPart() as bp:
+        with BuildSketch(Plane.XY):
+            RectangleRounded(width_mm, depth_mm, 18.0, align=(Align.MIN, Align.MIN))
+        extrude(amount=thickness_mm)
+        with Locations((width_mm / 2.0, depth_mm - 4.0, thickness_mm + 7.0)):
+            Box(width_mm, thickness_mm, 14.0)
+        for x in (width_mm * 0.18, width_mm * 0.82):
+            with Locations((x, 34.0, thickness_mm + 2.0)):
+                Cylinder(radius=8.0, height=4.0)
+        with Locations((width_mm * 0.82, 34.0, -15.0)):
+            Cylinder(radius=12.0, height=30.0)
+    return bp.part
+
+
+def build_cup_holder(
+    cup_outer_diameter_mm: float = 90.0,
+    cup_height_mm: float = 120.0,
+    wall_mm: float = 3.0,
+    tab_width_mm: float = 40.0,
+    tab_height_mm: float = 100.0,
+) -> Part:
+    """Cup holder: O90 x 120 mm cup cylinder with a 40 x 100 mm 3-hole mount tab.
+
+    Proportions estimated from the product photo and T-slot hardware conventions.
+    Origin at the cup bottom centre; the mounting tab rises behind the cup (+Y).
+    """
+    r = cup_outer_diameter_mm / 2.0
+    with BuildPart() as bp:
+        with Locations((0, 0, cup_height_mm / 2.0)):
+            Cylinder(radius=r, height=cup_height_mm)
+        with Locations((0, 0, cup_height_mm - 4.0), (0, 0, 4.0)):
+            Cylinder(radius=r + 2.0, height=8.0)
+        with Locations((0, 0, (cup_height_mm + wall_mm) / 2.0 + 1.0)):
+            Cylinder(
+                radius=r - wall_mm,
+                height=cup_height_mm - wall_mm + 2.0,
+                mode=Mode.SUBTRACT,
+            )
+        with Locations((0, r - 2.0, cup_height_mm / 2.0 + tab_height_mm / 2.0 + 10.0)):
+            Box(tab_width_mm, 4.0, tab_height_mm)
+        for z in (cup_height_mm + 28.0, cup_height_mm + 52.0, cup_height_mm + 76.0):
+            with Locations((0, r, z)):
+                Cylinder(radius=5.0, height=12.0, rotation=(90, 0, 0), mode=Mode.SUBTRACT)
+    return bp.part
+
+
+def build_phone_holder(
+    width_mm: float = 150.0,
+    depth_mm: float = 85.0,
+    thickness_mm: float = 4.0,
+) -> Part:
+    """Clamp-style phone holder with pivot knob and two-hole mounting ear.
+
+    Approximate proportions from the product photo.  Origin at the lower-left corner
+    of the cradle plate.
+    """
+    with BuildPart() as bp:
+        with BuildSketch(Plane.XY):
+            RectangleRounded(width_mm, depth_mm, 10.0, align=(Align.MIN, Align.MIN))
+        extrude(amount=thickness_mm)
+        # cradle lips on three sides
+        with Locations((width_mm / 2.0, 4.0, thickness_mm + 10.0)):
+            Box(width_mm, thickness_mm, 20.0)
+        for x in (4.0, width_mm - 4.0):
+            with Locations((x, depth_mm / 2.0, thickness_mm + 8.0)):
+                Box(thickness_mm, depth_mm, 16.0)
+        # rear mounting ear with two holes
+        with Locations((width_mm / 2.0, depth_mm + 24.0, thickness_mm / 2.0)):
+            Box(60.0, 56.0, thickness_mm)
+        for dx in (-15.0, 15.0):
+            with Locations((width_mm / 2.0 + dx, depth_mm + 30.0, 0.0)):
+                Cylinder(radius=6.0, height=thickness_mm * 3.0, mode=Mode.SUBTRACT)
+        # pivot bolt + knob at the left edge
+        for z in (thickness_mm + 10.0, -8.0):
+            with Locations((-6.0, depth_mm * 0.6, z)):
+                Cylinder(radius=10.0, height=44.0, rotation=(0, 90, 0))
+    return bp.part
+
+
+def build_wheel_mount_plate(
+    width_mm: float = 440.0,
+    height_mm: float = 150.0,
+    top_width_mm: float = 280.0,
+    shoulder_height_mm: float = 55.0,
+    thickness_mm: float = 4.0,
+    center_bore_mm: float = 95.0,
+) -> Part:
+    """Pro Rig trapezoid wheel mount plate with centre bore, slots and brackets.
+
+    Approximate reconstruction traced from the Micro Center product photo
+    (``642626_328385_04_front_zoom.jpg``).  Local XY is the plate face, +Z thickness,
+    origin at the centre of the bottom edge.
+    """
+    w2, h, t2 = width_mm / 2.0, height_mm, top_width_mm / 2.0
+    sh = shoulder_height_mm
+    cy = h * 0.52
+    with BuildPart() as bp:
+        with BuildSketch(Plane.XY):
+            Polygon(
+                (-w2, 0),
+                (w2, 0),
+                (w2, sh),
+                (t2, h),
+                (-t2, h),
+                (-w2, sh),
+                align=None,
+            )
+        extrude(amount=thickness_mm)
+        # centre bore
+        with Locations((0, cy, 0)):
+            Cylinder(
+                radius=center_bore_mm / 2.0,
+                height=thickness_mm * 2.0,
+                mode=Mode.SUBTRACT,
+            )
+        # four radial slots around the bore
+        for ang in (45.0, 135.0, 225.0, 315.0):
+            r = center_bore_mm / 2.0 + 16.0
+            x = r * math.cos(math.radians(ang))
+            y = cy + r * math.sin(math.radians(ang))
+            with Locations((x, y, thickness_mm / 2.0)):
+                Box(
+                    34.0,
+                    11.0,
+                    thickness_mm * 2.0,
+                    rotation=(0, 0, ang),
+                    mode=Mode.SUBTRACT,
+                )
+        # four horizontal slots each side + two angled side cutouts
+        for sx in (-1.0, 1.0):
+            for yy in (cy - 42.0, cy - 16.0, cy + 10.0, cy + 36.0):
+                with Locations((sx * 118.0, yy, thickness_mm / 2.0)):
+                    Box(54.0, 10.0, thickness_mm * 2.0, mode=Mode.SUBTRACT)
+            with Locations((sx * 178.0, cy, thickness_mm / 2.0)):
+                Box(
+                    52.0,
+                    24.0,
+                    thickness_mm * 2.0,
+                    rotation=(0, 0, sx * 22.0),
+                    mode=Mode.SUBTRACT,
+                )
+        # side mounting flanges with two bolt holes each (overlapped into the plate)
+        for sx in (-1.0, 1.0):
+            fx = sx * (w2 + 1.0 - thickness_mm / 2.0)
+            with Locations((fx, sh * 0.5 - 10.0, -30.0)):
+                Box(thickness_mm, 110.0, 80.0)
+            for yy in (18.0, 42.0):
+                with Locations((fx, yy, -30.0)):
+                    Cylinder(
+                        radius=5.0,
+                        height=thickness_mm * 3.0,
+                        rotation=(0, 90, 0),
+                        mode=Mode.SUBTRACT,
+                    )
+    return bp.part
+
+
+def build_bottom_mount_wheel_deck(
+    width_mm: float = 440.0,
+    height_mm: float = 140.0,
+    thickness_mm: float = 4.0,
+    wing_depth_mm: float = 70.0,
+) -> Part:
+    """Bottom-mount wheel deck (Micro Center 682571), approximate.
+
+    Flat anodized plate with clipped bottom corners, two rectangular cutouts, a
+    universal wheelbase hole pattern and two bent side wings.  Local XY is the plate
+    face; the wings bend toward -Z; origin at the centre of the bottom edge.
+    """
+    w2, h = width_mm / 2.0, height_mm
+    with BuildPart() as bp:
+        with BuildSketch(Plane.XY):
+            Polygon(
+                (-w2, 26.0),
+                (-w2 + 30.0, 0),
+                (w2 - 30.0, 0),
+                (w2, 26.0),
+                (w2, h),
+                (-w2, h),
+                align=None,
+            )
+        extrude(amount=thickness_mm)
+        # rectangular cutouts
+        for sx in (-1.0, 1.0):
+            with Locations((sx * 150.0, h * 0.54, thickness_mm / 2.0)):
+                Box(
+                    46.0,
+                    30.0,
+                    thickness_mm * 2.0,
+                    rotation=(0, 0, sx * 18.0),
+                    mode=Mode.SUBTRACT,
+                )
+        # universal wheelbase hole pattern
+        holes: list[tuple[float, float]] = []
+        for sx in (-1.0, 1.0):
+            for dx in (-20.0, 20.0):
+                for dy in (-20.0, 20.0):
+                    holes.append((sx * 78.0 + dx, h * 0.56 + dy))
+        for x in (-42.0, -14.0, 14.0, 42.0):
+            holes.append((x, 24.0))
+            holes.append((x, h - 24.0))
+        for x, y in holes:
+            with Locations((x, y, thickness_mm / 2.0)):
+                Cylinder(
+                    radius=4.5,
+                    height=thickness_mm * 2.0,
+                    mode=Mode.SUBTRACT,
+                )
+        # bent side wings (overlapped into the plate edge so the fuse is solid)
+        for sx in (-1.0, 1.0):
+            with Locations(
+                (sx * (w2 - thickness_mm / 2.0), h / 2.0, -wing_depth_mm / 2.0 + thickness_mm / 2.0)
+            ):
+                Box(thickness_mm + 1.0, h, wing_depth_mm + thickness_mm)
+            with Locations((sx * (w2 - 14.0), h / 2.0, -wing_depth_mm + thickness_mm / 2.0)):
+                Box(24.0, h, thickness_mm + 1.0)
+            for yy in (h * 0.3, h * 0.7):
+                with Locations((sx * (w2 - thickness_mm / 2.0), yy, -wing_depth_mm / 2.0)):
+                    Cylinder(
+                        radius=5.0,
+                        height=thickness_mm * 4.0,
+                        rotation=(0, 90, 0),
+                        mode=Mode.SUBTRACT,
+                    )
+    return bp.part
+
+
+def build_monitor_stand(
+    width_mm: float = 1410.0,
+    height_mm: float = 1290.0,
+    foot_length_mm: float = 600.0,
+    upright_spacing_mm: float = 1080.0,
+    crossbar_z_mm: float = 990.0,
+    plate_spacing_mm: float = 450.0,
+) -> Compound:
+    """Freestanding single/triple monitor stand, approximate reference blockout.
+
+    Uses the shared 4040/4080 extrusion builders: two T-feet, two vertical 4080
+    uprights, a horizontal 4040 crossbar and three 150 x 150 mm VESA plates
+    (100 x 100 hole pattern).  Width 1410 mm and height 1290 mm follow the published
+    TK Racing monitor-stand envelope; foot length, spacing and crossbar height are
+    estimated from the product photo.  Origin at floor centre; monitors face +Y.
+    Returns a Compound of the individual members (for viewer toggles / inspection).
+    """
+    vesa_plate = 150.0
+    vesa_thk = 4.0
+    plates_z = crossbar_z_mm
+    parts: list[Part] = []
+
+    # feet: 4040 profile along Y, top face at Z = 40
+    for sx in (-1.0, 1.0):
+        foot = profile_4040(foot_length_mm).rotate(Axis.X, 90.0)
+        fb = foot.bounding_box()
+        foot = foot.translate((-fb.min.X, -fb.min.Y, -fb.min.Z))
+        parts.append(
+            foot.translate(
+                (sx * upright_spacing_mm / 2.0 - 20.0, -foot_length_mm / 2.0, 0.0)
+            )
+        )
+    # uprights: 4080 x height, section X = 80, Y = 40
+    for sx in (-1.0, 1.0):
+        up = profile_4080(height_mm)
+        parts.append(up.translate((sx * upright_spacing_mm / 2.0 - 40.0, -20.0, 0.0)))
+    # crossbar: 4040 along X, centred at crossbar_z_mm
+    bar = profile_4040(width_mm).rotate(Axis.Y, -90.0)
+    bb = bar.bounding_box()
+    bar = bar.translate((-bb.min.X, -bb.min.Y, -bb.min.Z))
+    bar = bar.translate((-width_mm / 2.0, -20.0, crossbar_z_mm))
+    parts.append(bar)
+
+    # VESA plates: one centre, two outboard on the crossbar front (-Y)
+    for x in (-plate_spacing_mm, 0.0, plate_spacing_mm):
+        plate = Box(vesa_plate, vesa_thk, vesa_plate).translate(
+            (x, -20.0 - vesa_thk / 2.0, plates_z)
+        )
+        for dx in (-50.0, 50.0):
+            for dz in (-50.0, 50.0):
+                hole = Cylinder(
+                    radius=4.5,
+                    height=vesa_thk * 4.0,
+                    rotation=(90, 0, 0),
+                ).translate((x + dx, -20.0 - vesa_thk / 2.0, plates_z + dz))
+                plate = plate - hole
+        parts.append(plate)
+
+    return Compound(children=parts, label="monitor-stand")
+
+
+def build_accessories() -> dict[str, Part | Compound]:
+    """Build every modelled accessory in its local frame, keyed by catalog key."""
+    return {
+        "keyboard-tray": build_keyboard_tray(),
+        "mouse-tray": build_mouse_tray(),
+        "cup-holder": build_cup_holder(),
+        "phone-holder": build_phone_holder(),
+        "wheel-mount": build_wheel_mount_plate(),
+        "bottom-mount-wheel-deck": build_bottom_mount_wheel_deck(),
+        "monitor-stand": build_monitor_stand(),
+    }
+
+
+__all__ = [
+    "ACCESSORY_CATALOG",
+    "CDN_BASE",
+    "RIG_COLORWAYS",
+    "AccessorySpec",
+    "build_accessories",
+    "build_bottom_mount_wheel_deck",
+    "build_cup_holder",
+    "build_keyboard_tray",
+    "build_monitor_stand",
+    "build_mouse_tray",
+    "build_phone_holder",
+    "build_wheel_mount_plate",
+    "elite_rig_image_url",
+    "pro_rig_image_url",
+]

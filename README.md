@@ -125,6 +125,37 @@ Everything else matches the capture 1:1; the untouched Fusion STEP stays in
   of two 230 mm horizontal slots, two 130 mm vertical slots per side) and 4 x Ø8 corner
   holes. 1 off.
 
+## Accessories, colourways and product research
+
+[`docs/PRODUCT_RESEARCH.md`](docs/PRODUCT_RESEARCH.md) collects the original
+Micro Center / TK Racing product research behind the rig: the black **Pro Rig**
+(642626), the green-and-yellow **Elite Rig** (642625), both sets of old product
+photos, dimension drawings and the full TK Racing accessory catalog with archived
+page and photo links.  Vendor photos are linked, not redistributed; local working
+copies live in the ignored `reference/product-photos/` folder.
+
+[`accessories.py`](src/tk_racing_pro/accessories.py) turns the visible accessories
+into approximate parametric blockouts (clearly marked *not for fabrication*):
+
+| Builder | Accessory | Published dims used |
+|---|---|---|
+| `build_keyboard_tray()` | Keyboard Tray (682566), green or black | 573 x 189 mm tray, 120 mm bracket |
+| `build_mouse_tray()` | Mouse Tray (682569), black or green | 300 mm width |
+| `build_cup_holder()` | Cup Holder (682567) | estimated O90 x 120 mm, 3-hole tab |
+| `build_phone_holder()` | Phone Holder (682568) | estimated 150 x 85 mm |
+| `build_wheel_mount_plate()` | Pro Rig wheel mount plate | estimated 440 x 150 mm trapezoid, O95 bore |
+| `build_bottom_mount_wheel_deck()` | Bottom Mount Wheel Deck (682571) | estimated 440 x 140 mm plate |
+| `build_monitor_stand()` | Triple Monitor Stand (682564/682573/682565) | 1410 mm wide x 1290 mm high |
+
+`ACCESSORY_CATALOG` and `RIG_COLORWAYS` (Pro black vs Elite green/yellow) provide the
+metadata for the planned interactive viewer built on the shared
+[`hardware-viewer`](https://github.com/FortneyManufacturingLLC/hardware-viewer), with
+per-part show/hide toggles.  Accessory STEP exports go to `exports/accessories/`.
+
+Remaining photo-only accessories (seats, computer shelf, seat slider/brackets and the
+flight-sim mounts) and the full Pro Rig superstructure (uprights, wheel plate, side
+arm, seat bracket) are listed in the research doc as next modeling candidates.
+
 ## Fidelity against the Fusion capture
 
 `reference/fusion-v1.0/Sim Rig.step` is the untouched Fusion 360 export of the capture. The
@@ -176,7 +207,8 @@ the wheel-deck end, +Z up, origin at the front-left-bottom corner of the base fr
 |---|---|
 | `exports/tk-racing-pro.step` | Complete 12-body rig assembly |
 | `exports/parts/<part-key>.step` | One STEP per unique part (six files) |
-| `exports/metrics.json` | Volume, area, bounding box and solid count for the assembly and each part |
+| `exports/accessories/<key>.step` | Approximate accessory blockouts (seven files) |
+| `exports/metrics.json` | Volume, area, bounding box and solid count for the assembly, parts and accessories |
 | `exports/bom.json` | Bill of materials with quantities and materials |
 
 ## Repository layout
@@ -187,11 +219,14 @@ the wheel-deck end, +Z up, origin at the front-left-bottom corner of the base fr
 | `src/tk_racing_pro/profiles.py` | Reusable 4040 / 4080 / 40120 extrusion builders |
 | `src/tk_racing_pro/profile_sections.py` | Measured 2-D cross-sections of the vendor profiles |
 | `src/tk_racing_pro/plates.py` | The three aluminium plate builders |
+| `src/tk_racing_pro/accessories.py` | Approximate accessory models, catalog and colourways |
 | `src/tk_racing_pro/model.py` | Placement of all twelve bodies + BOM |
 | `src/tk_racing_pro/export.py` | Regenerates `exports/` (STEP, metrics, BOM) |
 | `tests/` | Profile, plate, assembly and 1:1 reference regression tests |
 | `reference/fusion-v1.0/Sim Rig.step` | Untouched Fusion 360 capture (verification fixture only) |
+| `docs/PRODUCT_RESEARCH.md` | Original TK Racing product/accessory research and photo links |
 | `docs/images/` | Rendered views of the generated assembly |
+| `reference/product-photos/` | Local copies of vendor reference photos (gitignored, not redistributed) |
 | `exports/` | Generated deliverables |
 
 ## Customising and reuse

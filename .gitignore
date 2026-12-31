@@ -11,3 +11,6 @@ build/
 # OS
 Thumbs.db
 .DS_Store
+
+# Local vendor reference photos (not redistributed; see docs/PRODUCT_RESEARCH.md)
+reference/product-photos/
