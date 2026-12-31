@@ -145,7 +145,7 @@ Micro Center brand page snapshot listing all TK Racing items (archived 2025-03-3
 | `build_phone_holder` | 682568 | — | 150 x 85 cradle, knob, mounting ear |
 | `build_wheel_mount_plate` | Pro Rig drawing + photo 04 | pixel-measured 580 x 160 trapezoid, 210 top, 90 shoulder, O110 bore, 200 set-back | slot layout, flanges |
 | `build_bottom_mount_wheel_deck` | 682571 | — | 440 x 140 plate, cutouts, hole pattern, wings |
-| `build_monitor_stand` | Elite drawing / 682564 | 1410 overall width, 1250 height, 1020 arm height, 1250 upright spacing, 850 feet, 110 deg / 580 side arms, 650 centre arm | all 4080: 2 feet, 2 uprights, crossbar, THREE arms, 3 VESA plates |
+| `build_monitor_stand` | Elite drawing / 682564 | 1410 overall width, 1250 height, 1020 arm underside, 850 foot/upright spacing, 850 feet, 650 centre arm, 580 side arms at 110 deg (20 deg outward), VESA centres 1250 apart | all 4080: 2 feet, 2 uprights, crossbar, THREE arms on the uprights, 3 VESA plates |
 | `build_uprights` | Pro Rig drawing | 660 overall width, 760 height, 570 from rear end | 4080, Y = 800..880 |
 | `build_side_arm` | Pro Rig drawing | 600 mm arm, 313 mm arm centre height, 80 mm section | 4040 leg 153 mm at Y = 260..300, top plate |
 | `build_seat_rails` | Pro Rig drawing | pixel-measured 2 x 500 mm rails from the front end | brackets, handle |

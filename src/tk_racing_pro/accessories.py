@@ -122,9 +122,10 @@ ACCESSORY_CATALOG: tuple[AccessorySpec, ...] = (
         "682564 / 682573 / 682565",
         "modelled (approx)",
         "1410 x 1077 x 1250",
-        "All-4080 triple monitor stand: 850 mm feet, 1250 mm upright spacing, 1250 mm "
-        "crossbar, three 4080 arms (650 centre + 2 x 580 at 110 deg included) at 1020 mm "
-        "height, three VESA plates; measured from the Elite Rig drawing.",
+        "All-4080 triple monitor stand: 850 mm feet, 850 mm upright spacing, "
+        "crossbar, THREE 4080 arms (650 centre forward + 2 x 580 at 20 deg outward at "
+        "the uprights) at 1020..1100 mm height, three VESA plates; 1410 overall width, "
+        "measured from the Elite Rig drawing.",
     ),
     AccessorySpec(
         "pc-shelf",
@@ -650,31 +651,34 @@ def _vesa_plate(size_mm: float = 150.0, vesa_mm: float = 100.0) -> Part:
 def build_monitor_stand(
     center_x_mm: float = 290.0,
     height_mm: float = 1250.0,
-    arm_z_mm: float = 1020.0,
-    upright_spacing_mm: float = 1250.0,
+    arm_z_mm: float = 1060.0,
+    upright_spacing_mm: float = 850.0,
     foot_length_mm: float = 850.0,
     foot_rear_y_mm: float = 1450.0,
     upright_y_mm: float = 1025.0,
     center_arm_length_mm: float = 650.0,
     side_arm_length_mm: float = 580.0,
     side_arm_angle_deg: float = 20.0,
-    plate_size_mm: float = 150.0,
+    plate_size_mm: float = 172.0,
 ) -> Compound:
     """TK Racing triple monitor stand, measured from the Elite Rig drawing.
 
     All members are 4080 extrusions.  World/assembly frame (X across, Y rear,
     Z up), built around the rig centre X = 290:
 
-    * two 850 mm feet on the floor from Y = 600 to 1450, centres at X = 290 +/- 625
-      (1250 mm apart), 80 mm wide x 40 mm tall;
-    * two uprights 1210 mm long from the foot top (Z = 40) to Z = 1250, 40 x 80 mm,
-      at Y = 985..1065;
-    * one 1250 mm crossbar between the uprights at Z = 980..1060;
-    * THREE 4080 monitor arms at Z = 980..1060: a 650 mm centre arm straight
-      forward from Y = 1025 to 375, and two 580 mm side arms swung out 20 deg
-      (110 deg included, per the plan drawing) from X = 290 +/- 507 so the outer
-      plate edges span the published 1410 mm overall width;
-    * three 150 x 150 x 4 mm VESA plates (100 x 100 pattern) on the arm ends.
+    * two 850 mm feet on the floor from Y = 600 to 1450 at X = 290 +/- 425
+      (850 mm between feet centres, directly under the uprights), 80 mm wide x
+      40 mm tall;
+    * two uprights 1210 mm long from the foot top (Z = 40) to Z = 1250, 40 x 80
+      mm, at Y = 985..1065;
+    * one 850 mm crossbar between the uprights at arm height (Z = 1020..1100);
+    * THREE 4080 monitor arms, all at Z = 1020..1100, one per monitor:
+        - centre arm: 650 mm straight forward from the crossbar (Y 1025 -> 375);
+        - left and right arms: 580 mm each, pivoting at the uprights and swung
+          20 deg outward from forward (110 deg from the inward lateral line, as
+          dimensioned on the plan drawing), so the outer VESA plate centres sit
+          1250 mm apart and the overall width is 1410 mm;
+    * three VESA plates on the arm ends (100 x 100 hole pattern).
     """
     parts: list[Part] = []
     s = math.sin(math.radians(side_arm_angle_deg))
@@ -700,7 +704,7 @@ def build_monitor_stand(
             )
         )
 
-    # crossbar between uprights, 4080: 80 tall Z, 40 deep Y, 1250 long X
+    # crossbar between uprights, 4080: 80 tall Z, 40 deep Y, upright spacing long X
     parts.append(
         _placed(
             profile_4080(upright_spacing_mm),
@@ -723,17 +727,10 @@ def build_monitor_stand(
         _placed(plate, (center_x_mm, center_end[1], arm_z_mm), (0, 0, 1), (-1, 0, 0), (0, -1, 0))
     )
 
-    # side arms: 580 long, 20 deg outward from forward, pivot 507 mm off centre
-    # Pivot offset so the outer VESA plate edges span 1410 mm overall (1250 + 2*80)
-    pivot_off = (
-        upright_spacing_mm / 2.0 + 80.0
-        - (plate_size_mm / 2.0) * c
-        - 2.0 * s
-        - side_arm_length_mm * s
-    )
+    # side arms: 580 long, 20 deg outward from forward, pivoting at the uprights
     for sx in (-1.0, 1.0):
         dx, dy = sx * s, -c
-        px, py = center_x_mm + sx * pivot_off, upright_y_mm
+        px, py = center_x_mm + sx * upright_spacing_mm / 2.0, upright_y_mm
         ey = (dy, -dx, 0.0)
         ox = px - ey[0] * 20.0
         oy = py - ey[1] * 20.0
