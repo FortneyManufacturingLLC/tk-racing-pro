@@ -3,9 +3,10 @@
 
 Three profiles are available:
 
-* ``profile_4040(length_mm)``  - 4-slot square section, 38.6926 mm across
+* ``profile_4040(length_mm)``  - 4-slot square section, 40 mm x 40 mm
 * ``profile_4080(length_mm)``  - 6-slot section, 80 mm x 40 mm
 * ``profile_40120(length_mm)`` - 8-slot section, 120 mm x 40 mm
+* ``profile_40160(length_mm)`` - 10-slot section, 160 mm x 40 mm
 
 Every builder returns a ``build123d`` Part whose local frame is: cross-section in
 the XY plane with its lower-left corner at the origin (X = section width, Y =
@@ -67,7 +68,7 @@ def extrude_profile(profile: str, length_mm: float) -> Part:
 
 
 def profile_4040(length_mm: float) -> Part:
-    """4040 4-slot extrusion, 38.6926 mm square section x ``length_mm`` long."""
+    """4040 4-slot extrusion, 40 mm square section x ``length_mm`` long."""
     return extrude_profile("4040", length_mm)
 
 
@@ -81,6 +82,11 @@ def profile_40120(length_mm: float) -> Part:
     return extrude_profile("40120", length_mm)
 
 
+def profile_40160(length_mm: float) -> Part:
+    """40160 10-slot extrusion, 160 mm x 40 mm section x ``length_mm`` long."""
+    return extrude_profile("40160", length_mm)
+
+
 def profile_spec(profile: str) -> ProfileSpec:
     """Return the :class:`~tk_racing_pro.params.ProfileSpec` for ``profile``."""
     return PROFILES[profile]
@@ -92,6 +98,7 @@ __all__ = [
     "profile_4040",
     "profile_4080",
     "profile_40120",
+    "profile_40160",
     "profile_spec",
     "section_face",
 ]

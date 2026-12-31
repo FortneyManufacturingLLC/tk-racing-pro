@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: CERN-OHL-S-2.0
+﻿# SPDX-License-Identifier: CERN-OHL-S-2.0
 """Reference accessory models for the TK Racing Pro ecosystem.
 
 These are simplified, approximately dimensioned models of the TK Racing accessories
@@ -122,11 +122,11 @@ ACCESSORY_CATALOG: tuple[AccessorySpec, ...] = (
         "TK Racing Single/Triple Monitor Stand - Tony Kanaan Edition",
         "682564 / 682573 / 682565",
         "modelled (approx)",
-        "1410 x 850 x 1250",
-        "All-4080 triple monitor stand: two 850 mm feet, two 80 x 40 uprights 1250 mm "
-        "tall (turned 90 deg), THREE collinear 4080 arms forming a 1410 mm horizontal "
-        "beam at Z = 1020..1100 (center 805 mm + two 302.5 mm side arms) and three "
-        "220 x 220 VESA 100/200 plates with concave scallops facing the driver.",
+        "1410 x 1077 x 1250",
+        "All-4080 triple monitor stand: 850 mm feet, two 80 x 40 uprights (turned 90 deg) "
+        "1250 tall, middle 805 mm extrusion with centre VESA plate, two clamp plates "
+        "(top-left / bottom-right) with four 90 deg brackets each, and two 580 mm side "
+        "arms bolted to the plates at 20 deg forward-outward carrying 220 mm VESA plates.",
     ),
     AccessorySpec(
         "pc-shelf",
@@ -685,36 +685,39 @@ def build_monitor_stand(
     foot_length_mm: float = 850.0,
     foot_rear_y_mm: float = 1450.0,
     upright_y_mm: float = 1025.0,
-    side_arm_length_mm: float = 302.5,
+    side_arm_length_mm: float = 580.0,
+    side_arm_angle_deg: float = 20.0,
     plate_size_mm: float = 220.0,
-    plate_offset_mm: float = 595.0,
 ) -> Compound:
     """TK Racing triple monitor stand built from 4080 extrusions.
 
-    Laid out from the Elite Rig product photos (front and 3/4 views) and the
-    dimension drawing.  World/assembly frame (X across, Y rear, Z up), around the
-    rig centre X = 290:
+    Layout from the Elite Rig photos and plan drawing.  World/assembly frame
+    (X across, Y rear, Z up), around the rig centre X = 290:
 
-    * two 850 mm feet on the floor from Y = 600 to 1450, 80 mm wide x 40 mm tall,
-      centred under the uprights (X = 290 +/- 402.5);
-    * two 4080 uprights 1210 mm long from the foot top (Z = 40) to Z = 1250,
-      turned so the 80 mm face is across X and the 40 mm face along Y;
-    * THREE 4080 arms forming one straight horizontal beam at Z = 1020..1100
-      (underside 1020), 40 mm deep x 80 mm tall, spanning 1410 mm overall:
-        - centre arm 805 mm long between the uprights,
-        - left and right arms 302.5 mm long, cantilevered outboard from the
-          uprights to X = 290 -/+ 705;
-    * three 220 x 220 x 4 mm VESA plates (VESA 100 and 200 hole squares, concave
-      side scallops) centred at X = 290, 290 -/+ 595 and mounted on the front face
-      of the arms facing the driver (-Y).
+    * two 850 mm feet on the floor (Y = 600..1450), 80 wide x 40 tall, under the
+      uprights at X = 290 +/- 402.5;
+    * two 4080 uprights 1210 mm long from Z = 40 to Z = 1250, turned 90 deg so
+      the 80 mm face is across X and the 40 mm face along Y;
+    * ONE 4080 middle extrusion (centre bracket) 805 mm long between the
+      uprights at Z = 1020..1100, carrying the centre 220 mm VESA plate on its
+      front face at the middle;
+    * TWO mounting plates (160 x 130 x 6 mm) clamped to the middle extrusion
+      with four 90-degree corner brackets each - one on top toward the left end,
+      one on the bottom toward the right end.  They represent the adjustable
+      slide-along-the-beam clamp plates;
+    * left and right 4080 arms, 580 mm each, bolted into the middle of their
+      mounting plate and pivoting about a vertical bolt: they swing forward and
+      20 deg outward from forward (the 110 deg angle dimensioned on the plan
+      drawing), carrying the two outer 220 mm VESA plates at their ends.
     """
     parts: list[Part] = []
-    half_span = plate_offset_mm + plate_size_mm / 2.0  # 705 mm -> 1410 overall
-    half_spacing = upright_spacing_mm / 2.0
+    s = math.sin(math.radians(side_arm_angle_deg))
+    c = math.cos(math.radians(side_arm_angle_deg))
+    half_sp = upright_spacing_mm / 2.0
 
-    # feet (4080 lying flat, 80 wide X x 40 tall Z x 850 long Y) and uprights
+    # feet + uprights (turned 90 deg: 80 across X, 40 along Y)
     for sx in (-1.0, 1.0):
-        xc = center_x_mm + sx * half_spacing
+        xc = center_x_mm + sx * half_sp
         parts.append(
             _placed(
                 profile_4080(foot_length_mm),
@@ -722,7 +725,6 @@ def build_monitor_stand(
                 (1, 0, 0), (0, 0, 1), (0, -1, 0),
             )
         )
-        # upright turned 90 deg: 80 mm across X, 40 mm along Y
         parts.append(
             _placed(
                 profile_4080(height_mm - 40.0),
@@ -731,28 +733,64 @@ def build_monitor_stand(
             )
         )
 
-    # three collinear 4080 arms: 40 deep (Y) x 80 tall (Z), running along X.
-    # Frame maps local x(80) -> +Z, local y(40) -> +Y, local z(length) -> -X.
-    def arm(x0: float, x1: float) -> Part:
-        return _placed(
-            profile_4080(x1 - x0),
-            (x1, upright_y_mm - 20.0, arm_z_mm - 40.0),
+    # middle extrusion (centre bracket), 4080 along X between the uprights:
+    # local x(80) -> Z, local y(40) -> Y, local z(length) -> -X
+    parts.append(
+        _placed(
+            profile_4080(upright_spacing_mm),
+            (center_x_mm + half_sp, upright_y_mm - 20.0, arm_z_mm - 40.0),
             (0, 0, 1), (0, 1, 0), (-1, 0, 0),
         )
+    )
 
-    parts.append(arm(center_x_mm - half_spacing, center_x_mm + half_spacing))  # centre
-    parts.append(arm(center_x_mm - half_span, center_x_mm - half_spacing))  # left
-    parts.append(arm(center_x_mm + half_spacing, center_x_mm + half_span))  # right
+    # centre VESA plate on the middle extrusion front face
+    parts.append(
+        _placed(
+            _vesa_plate(plate_size_mm),
+            (center_x_mm, upright_y_mm - 22.0, arm_z_mm),
+            (1, 0, 0), (0, 0, 1), (0, -1, 0),
+        )
+    )
 
-    # three VESA plates on the front face of the arms, facing -Y
-    front_y = upright_y_mm - 20.0 - 2.0  # beam front face (Y = 1005) + plate half
-    for dx in (-plate_offset_mm, 0.0, plate_offset_mm):
-        plate = _vesa_plate(plate_size_mm)
+    # the two clamp plates (one top-left, one bottom-right) with 4 corner brackets each
+    plate_w, plate_d, plate_t = 160.0, 130.0, 6.0
+    for sx, z_plate in ((-1.0, arm_z_mm + 40.0), (1.0, arm_z_mm - 46.0)):
+        px = center_x_mm + sx * half_sp
+        py = upright_y_mm
+        parts.append(
+            Box(plate_w, plate_d, plate_t).translate((px, py, z_plate + plate_t / 2.0))
+        )
+        # four 90-degree corner brackets clamping the plate to the middle extrusion
+        z_br = arm_z_mm + 40.0 if sx < 0 else arm_z_mm - 40.0
+        for bx in (-1.0, 1.0):
+            for by in (-1.0, 1.0):
+                parts.append(
+                    Box(26.0, 26.0, 26.0).translate(
+                        (px + bx * (plate_w / 2.0 - 18.0), py + by * (plate_d / 2.0 - 18.0), z_br)
+                    )
+                )
+
+    # side arms: 580 mm, bolted at the middle of each clamp plate, pivoting about Z
+    for sx in (-1.0, 1.0):
+        dx, dy = sx * s, -c
+        px, py = center_x_mm + sx * half_sp, upright_y_mm
+        ey = (dy, -dx, 0.0)
+        ox = px - ey[0] * 20.0
+        oy = py - ey[1] * 20.0
         parts.append(
             _placed(
-                plate,
-                (center_x_mm + dx, front_y - 2.0, arm_z_mm),
-                (1, 0, 0), (0, 0, 1), (0, -1, 0),
+                profile_4080(side_arm_length_mm),
+                (ox, oy, arm_z_mm - 40.0),
+                (0, 0, 1), ey, (dx, dy, 0.0),
+            )
+        )
+        ex_end = px + dx * side_arm_length_mm
+        ey_end = py + dy * side_arm_length_mm
+        parts.append(
+            _placed(
+                _vesa_plate(plate_size_mm),
+                (ex_end, ey_end, arm_z_mm),
+                (0, 0, 1), ey, (dx, dy, 0.0),
             )
         )
 

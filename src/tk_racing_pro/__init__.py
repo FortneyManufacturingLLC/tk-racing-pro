@@ -15,6 +15,7 @@ from .profiles import (
     profile_4040,
     profile_4080,
     profile_40120,
+    profile_40160,
     section_face,
 )
 
@@ -34,5 +35,6 @@ __all__ = [
     "profile_4040",
     "profile_4080",
     "profile_40120",
+    "profile_40160",
     "section_face",
 ]
