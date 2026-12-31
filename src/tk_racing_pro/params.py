@@ -27,9 +27,10 @@ class ProfileSpec:
 
 
 PROFILES: dict[str, ProfileSpec] = {
-    # 4-slot 40-series square section as measured on the Fusion reference
-    # (the vendor calls it 4040; its drawn outside size is 38.693 mm).
-    "4040": ProfileSpec("4040", 38.692646, 38.692646, 617.899430),
+    # 4-slot 40-series square section: true 40 x 40 mm member (1 module of the
+    # 40120 family).  The Fusion capture's crossbar had been imported at 96.731 %
+    # scale (38.693 mm); see README.md "4040 scale correction".
+    "4040": ProfileSpec("4040", 40.0, 40.0, 666.033071),
     # 6-slot 40 x 80 member of the same 40-series family (2 modules).
     "4080": ProfileSpec("4080", 80.0, 40.0, 1262.264889),
     # 8-slot 40 x 120 base-frame rail (3 modules).

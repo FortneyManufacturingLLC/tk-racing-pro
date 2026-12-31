@@ -15,7 +15,7 @@ from tk_racing_pro.profiles import (
 
 # profile: (width, height, section area, side face count of an extrusion)
 EXPECTED = {
-    "4040": (38.692646, 38.692646, 617.899430, 161),
+    "4040": (40.0, 40.0, 666.033071, 143),
     "4080": (80.0, 40.0, 1262.264889, 222),
     "40120": (120.0, 40.0, 1858.385596, 307),
 }
@@ -54,7 +54,7 @@ def test_extrusion_has_custom_length(profile: str, length: float) -> None:
 
 
 def test_convenience_builders_use_the_right_sections() -> None:
-    assert profile_4040(580.0).volume == pytest.approx(617.899430 * 580.0, rel=1e-6)
+    assert profile_4040(580.0).volume == pytest.approx(666.033071 * 580.0, rel=1e-6)
     assert profile_4080(100.0).volume == pytest.approx(1262.264889 * 100.0, rel=1e-6)
     assert profile_40120(1450.0).volume == pytest.approx(1858.385596 * 1450.0, rel=1e-6)
 
