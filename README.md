@@ -46,22 +46,39 @@ The same file is also written to `exports/tk-racing-pro-viewer.html`.
 What you can do in it:
 
 - Switch **Colourway** between the black **Pro Rig** and the green/yellow **Elite Rig**.
-- Toggle 17 scene nodes: base frame, 4040 crossbars, wheel deck plates, uprights, wheel
-  mount plate, side arm, seat rails + corner brackets, seat sliders + release bar + black
-  pull handle, computer
-  shelf, keyboard tray, mouse tray, cup holder, phone holder, bottom-mount wheel deck,
-  triple monitor stand, and two eRacing-Lab **RS ULTIMATE Gen 2** nodes mounted under the
-  rig - **4 vertical actuators** (`rs_vertical_actuators`) and **RS ULTIMATE bottom
-  assembly** (`rs_bottom_assembly`).
+- Toggle the **15 rig/accessory nodes** (base frame, 4040 crossbars, wheel deck plates,
+  uprights, wheel mount plate, side arm, seat rails + corner brackets, seat sliders +
+  release bar + black pull handle, computer shelf, keyboard tray, mouse tray, cup holder,
+  phone holder, bottom-mount wheel deck, triple monitor stand) and the **18 RS ULTIMATE
+  Gen 2 category layers** under the rig.  The RS kit is split into **30 motion-grouped
+  GLB nodes** (45 GLB nodes in total): bottom / upper frames and corner brackets, four
+  slick rings, four suspension pucks, four vertical actuator bodies, four vertical
+  actuator piston rods, Slick Pod, pivot bridge, TL rear/front and Surge actuators each
+  as cylinder assembly + piston rod, upper clevises and lower mounts.
+- Use the **6-DOF motion & actuator spacing** panel: six normally-centred pose sliders
+  (heave ±75 mm, pitch / roll with ranges that follow the spacing, surge ±50 mm,
+  sway ±50 mm, yaw ±10°) move the whole rig - base frame, accessories, monitor stand and
+  RS hardware - through the real actuator strokes; two spacing sliders move the four
+  vertical actuators, pucks and slick rings over the D beams (684-826 mm left-right ×
+  1020-1100 mm front-rear).  When an actuator reaches its stroke the conflicting sliders
+  are pulled back toward centre.  Pose presets keep the current spacing.
 - Use the **presets** (Pro Rig - black, Elite Rig - green / yellow, Base only, Everything,
-  Pro Rig on RS ULTIMATE Gen 2) and the **Explode** slider for a lifted view. Drag to
-  orbit, scroll to zoom, PNG export.
+  Pro Rig on RS ULTIMATE Gen 2, full lean back (8.4°), heave up (+75 mm), yaw right (10°),
+  spacing wide 826 × 1100 mm, spacing narrow 684 × 1020 mm) and the **Explode** slider
+  for a lifted view. Drag to orbit, scroll to zoom, PNG export.
 
 The RS ULTIMATE under-rig model is a best-effort reference blockout vendored from the
-standalone sibling repo `../rs-ultimate` at commit `be5ce5f` into `src/rs_ultimate/`
-(`rs_ultimate.attach.rs_nodes_in_tk_frame` places both node groups in the TK Racing Pro
-frame: extrusion platform + 3-DOF hardware as the bottom assembly, four vertical
-actuators separate; electronics not included).
+standalone sibling repo `../rs-ultimate` at commit `7986ca1` into `src/rs_ultimate/`.
+All seven actuators are the same two-piece RS unit (cylinder assembly + piston rod with
+conical foot); the kit is 53 mechanical solids (electronics not included), mounted with
+the RS origin at TK frame (290, 725, -300) so the cockpit base frame sits at RS Z 300 mm
+(130 mm above the E rails, clamped along the vertical actuator bodies).  In the viewer the
+vertical cylinder assemblies rise/tilt with the rig while their piston rods stay in the
+pucks and tilt with the cylinders; the TL and Surge bodies pivot about their motor-end
+trunnions while their rods follow the upper clevises; the Slick Pod and pivot bridge
+follow sway and yaw but stay on the B crossmember in surge.  The motion logic lives in
+`tools/motion.js` (adapted from `rs-ultimate` @ `7986ca1`: RS model transforms are
+conjugated by the RS origin offset; the whole TK rig is in the `rig` group).
 
 The viewer assets are `viewer.json`, `models/tk-racing-pro-black.glb` and
 `models/tk-racing-elite-green-yellow.glb`. Regenerate them with:
@@ -262,10 +279,11 @@ the wheel-deck end, +Z up, origin at the front-left-bottom corner of the base fr
 | `src/tk_racing_pro/plates.py` | The three aluminium plate builders |
 | `src/tk_racing_pro/accessories.py` | Approximate accessory + superstructure models, catalog and colourways |
 | `src/tk_racing_pro/model.py` | Placement of the ten chassis bodies + BOM |
-| `src/rs_ultimate/` | Vendored first-party RS ULTIMATE Gen 2 reference CAD package (`../rs-ultimate` @ `be5ce5f`) used by the viewer generator |
+| `src/rs_ultimate/` | Vendored first-party RS ULTIMATE Gen 2 reference CAD package (`../rs-ultimate` @ `7986ca1`) used by the viewer generator |
 | `src/tk_racing_pro/export.py` | Regenerates `exports/` (STEP, metrics, BOM) |
-| `tools/generate_viewer_models.py` | Builds `models/tk-racing-*.glb` from build123d for the viewer |
-| `viewer.json` | Shared hardware-viewer manifest (controls, layers, presets, explode) |
+| `tools/generate_viewer_models.py` | Builds `models/tk-racing-*.glb` from build123d for the viewer (45 nodes: 15 rig + 30 RS motion-grouped) |
+| `tools/motion.js` | 6-DOF + actuator-spacing motion driver adapted from `rs-ultimate` @ `7986ca1` to the TK Racing Pro frame |
+| `viewer.json` | Shared hardware-viewer manifest (controls, layers, presets, motion sliders, explode) |
 | `models/` | Colourway GLB assets for the viewer |
 | `docs/index.html` | Built self-contained viewer page (GitHub Pages artifact) |
 | `.github/workflows/pages.yml` | Calls the reusable hardware-viewer Pages workflow |

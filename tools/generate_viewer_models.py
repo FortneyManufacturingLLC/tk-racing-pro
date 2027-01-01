@@ -14,9 +14,13 @@ nodes: ``rig_frame``, ``rig_crossbars``, ``rig_deck`` plus the
 modelled accessories ``wheel_mount``, ``bottom_mount_wheel_deck``,
 ``keyboard_tray``, ``mouse_tray``, ``cup_holder``, ``phone_holder``,
 ``seat_rails``, ``seat_sliders``, ``monitor_stand`` and the vendored
-eRacing-Lab RS ULTIMATE Gen 2 motion kit
-mounted underneath (``rs_bottom_assembly`` and ``rs_vertical_actuators``).
-Accessory placement is a display mock-up; see
+eRacing-Lab RS ULTIMATE Gen 2 motion kit mounted underneath, split into the
+same 32 motion-grouped nodes as the standalone ``rs-ultimate`` viewer (upper
+frame, per-corner slick rings / pucks / vertical actuator bodies / rods,
+Slick Pod + pivot bridge, the two TL + one Surge actuators as separate bodies
+and rods, and their mounts).  ``viewer.json`` maps those nodes to the 6-DOF
+motion groups defined in ``tools/motion.js``; the whole rig rides on the RS
+"rig" group.  Accessory placement is a display mock-up; see
 ``docs/PRODUCT_RESEARCH.md`` for the real product dimensions.
 """
 from __future__ import annotations
@@ -43,11 +47,9 @@ from pygltflib import (
     Scene,
 )
 
-from rs_ultimate.attach import (
-    RIG_BOTTOM_ASSEMBLY_NODE,
-    RIG_VERTICAL_ACTUATORS_NODE,
-    rs_nodes_in_tk_frame,
-)
+from rs_ultimate.attach import TK_RACING_PRO_OFFSET_MM
+from rs_ultimate.model import build_instances as build_rs_instances
+from rs_ultimate.params import RS
 from tk_racing_pro.accessories import (
     build_bottom_mount_wheel_deck,
     build_cup_holder,
@@ -69,8 +71,82 @@ from tk_racing_pro.params import VARIANTS
 ROOT = Path(__file__).resolve().parents[1]
 MODELS = ROOT / "models"
 
-# Node order as written to each GLB.
-NODE_ORDER = (
+#: RS ULTIMATE corner suffix -> short viewer key.
+CORNER_KEYS: dict[str, str] = {
+    "front-left": "fl",
+    "front-right": "fr",
+    "rear-right": "rr",
+    "rear-left": "rl",
+}
+
+#: RS ULTIMATE sidebar categories -> GLB node names (mirrors rs-ultimate @ 7986ca1).
+RS_LAYER_NODES: dict[str, tuple[str, ...]] = {
+    "bottom_frame": ("bottom_frame",),
+    "upper_frame": ("upper_frame",),
+    "corner_brackets": ("corner_brackets",),
+    "sliding_plates": ("sliding_plates",),
+    "slick_tires": tuple(f"slick_tire_{k}" for k in CORNER_KEYS.values()),
+    "suspension_pucks": tuple(f"suspension_puck_{k}" for k in CORNER_KEYS.values()),
+    "omni_pod": ("omni_pod",),
+    "pivot_bridge": ("pivot_bridge",),
+    "vertical_actuator_bodies": tuple(f"vertical_actuator_body_{k}" for k in CORNER_KEYS.values()),
+    "vertical_actuator_rods": tuple(f"vertical_actuator_rod_{k}" for k in CORNER_KEYS.values()),
+    "tl_actuator_rear_body": ("tl_actuator_rear_body",),
+    "tl_actuator_rear_rod": ("tl_actuator_rear_rod",),
+    "tl_actuator_front_body": ("tl_actuator_front_body",),
+    "tl_actuator_front_rod": ("tl_actuator_front_rod",),
+    "surge_actuator_body": ("surge_actuator_body",),
+    "surge_actuator_rod": ("surge_actuator_rod",),
+    "actuator_upper_mounts": ("actuator_upper_mounts",),
+    "actuator_lower_mounts": ("actuator_lower_mounts",),
+}
+RS_NODE_ORDER = tuple(n for nodes in RS_LAYER_NODES.values() for n in nodes)
+
+RS_PART_TO_NODE: dict[str, str] = {
+    "extrusion-40120-1100": "bottom_frame",
+    "extrusion-40160-500": "bottom_frame",
+    "extrusion-4080-830": "bottom_frame",
+    "extrusion-40160-930": "upper_frame",
+    "extrusion-4080-1220": "upper_frame",
+    "corner-bracket": "corner_brackets",
+    "sliding-plate": "sliding_plates",
+    "omni-pod": "omni_pod",
+    "pivot-bridge": "pivot_bridge",
+    "amc-controller": "electronics",
+    "servo-driver": "electronics",
+    "power-unit": "electronics",
+}
+
+
+def _rs_viewer_node(inst) -> str:
+    """GLB node for one RS assembly instance (same split as rs-ultimate)."""
+    name = inst.name
+    key = inst.part_key
+    if key == "slick-tire":
+        return f"slick_tire_{CORNER_KEYS[name.removeprefix('slick-tire-')]}"
+    if key == "suspension-puck":
+        return f"suspension_puck_{CORNER_KEYS[name.removeprefix('suspension-puck-')]}"
+    if name.startswith("vertical-actuator-"):
+        if name.endswith("-body"):
+            corner = name[len("vertical-actuator-"):-len("-body")]
+            return f"vertical_actuator_body_{CORNER_KEYS[corner]}"
+        corner = name[len("vertical-actuator-"):-len("-rod")]
+        return f"vertical_actuator_rod_{CORNER_KEYS[corner]}"
+    if name.startswith("tl-actuator-rear-"):
+        return "tl_actuator_rear_body" if name.endswith("-body") else "tl_actuator_rear_rod"
+    if name.startswith("tl-actuator-front-"):
+        return "tl_actuator_front_body" if name.endswith("-body") else "tl_actuator_front_rod"
+    if name.startswith("surge-actuator-"):
+        return "surge_actuator_body" if name.endswith("-body") else "surge_actuator_rod"
+    if key in ("tl-clevis", "surge-clevis"):
+        return "actuator_upper_mounts"
+    if key in ("tl-saddle", "surge-riser"):
+        return "actuator_lower_mounts"
+    return RS_PART_TO_NODE[key]
+
+
+# Rig node order as written to each GLB.
+RIG_NODE_ORDER = (
     "rig_frame",
     "rig_crossbars",
     "rig_deck",
@@ -86,9 +162,9 @@ NODE_ORDER = (
     "phone_holder",
     "bottom_mount_wheel_deck",
     "monitor_stand",
-    "rs_bottom_assembly",
-    "rs_vertical_actuators",
 )
+#: Node order as written to each GLB.
+NODE_ORDER = RIG_NODE_ORDER + RS_NODE_ORDER
 
 # finish -> node -> (material name, linear RGB, metallic, roughness)
 MATERIALS: dict[str, dict[str, tuple[str, tuple[float, float, float], float, float]]] = {
@@ -108,8 +184,6 @@ MATERIALS: dict[str, dict[str, tuple[str, tuple[float, float, float], float, flo
         "cup_holder": ("cup_holder_black", (0.040, 0.042, 0.047), 0.62, 0.40),
         "phone_holder": ("phone_holder_black", (0.050, 0.052, 0.057), 0.60, 0.42),
         "monitor_stand": ("monitor_stand_black", (0.045, 0.048, 0.053), 0.78, 0.42),
-        "rs_bottom_assembly": ("rs_ultimate_black", (0.050, 0.052, 0.058), 0.70, 0.42),
-        "rs_vertical_actuators": ("rs_ultimate_red", (0.30, 0.045, 0.040), 0.62, 0.40),
     },
     "elite-green-yellow": {
         "rig_frame": ("frame_green_anodized", (0.030, 0.235, 0.095), 0.72, 0.40),
@@ -127,10 +201,34 @@ MATERIALS: dict[str, dict[str, tuple[str, tuple[float, float, float], float, flo
         "cup_holder": ("cup_holder_black", (0.040, 0.042, 0.047), 0.62, 0.40),
         "phone_holder": ("phone_holder_green", (0.035, 0.235, 0.095), 0.65, 0.42),
         "monitor_stand": ("monitor_stand_green", (0.035, 0.235, 0.095), 0.72, 0.42),
-        "rs_bottom_assembly": ("rs_ultimate_black", (0.050, 0.052, 0.058), 0.70, 0.42),
-        "rs_vertical_actuators": ("rs_ultimate_red", (0.30, 0.045, 0.040), 0.62, 0.40),
     },
 }
+
+# RS ULTIMATE finish: red on black (mirrors rs-ultimate @ 7986ca1).
+_RS_MATERIALS: dict[str, tuple[str, tuple[float, float, float], float, float]] = {
+    "bottom_frame": ("frame_black_anodized", (0.040, 0.042, 0.047), 0.78, 0.42),
+    "upper_frame": ("upper_black_anodized", (0.048, 0.050, 0.056), 0.78, 0.42),
+    "corner_brackets": ("bracket_red_anodized", (0.72, 0.075, 0.055), 0.72, 0.38),
+    "sliding_plates": ("plate_silver_anodized", (0.62, 0.64, 0.67), 0.80, 0.34),
+    "slick_tires": ("slick_tire_polymer", (0.018, 0.018, 0.020), 0.05, 0.72),
+    "suspension_pucks": ("puck_red_anodized", (0.68, 0.075, 0.060), 0.70, 0.36),
+    "omni_pod": ("omni_pod_red", (0.42, 0.060, 0.050), 0.62, 0.40),
+    "pivot_bridge": ("bridge_black", (0.040, 0.042, 0.047), 0.75, 0.42),
+    "vertical_actuator_bodies": ("actuator_red_black", (0.26, 0.045, 0.040), 0.62, 0.40),
+    "vertical_actuator_rods": ("actuator_rod_steel", (0.58, 0.60, 0.64), 0.86, 0.28),
+    "tl_actuator_rear_body": ("actuator_red_black", (0.26, 0.045, 0.040), 0.62, 0.40),
+    "tl_actuator_rear_rod": ("actuator_rod_steel", (0.58, 0.60, 0.64), 0.86, 0.28),
+    "tl_actuator_front_body": ("actuator_red_black", (0.26, 0.045, 0.040), 0.62, 0.40),
+    "tl_actuator_front_rod": ("actuator_rod_steel", (0.58, 0.60, 0.64), 0.86, 0.28),
+    "surge_actuator_body": ("actuator_red_black", (0.26, 0.045, 0.040), 0.62, 0.40),
+    "surge_actuator_rod": ("actuator_rod_steel", (0.58, 0.60, 0.64), 0.86, 0.28),
+    "actuator_upper_mounts": ("mounts_black", (0.045, 0.047, 0.052), 0.70, 0.42),
+    "actuator_lower_mounts": ("mounts_black", (0.045, 0.047, 0.052), 0.70, 0.42),
+}
+for _materials in MATERIALS.values():
+    for _layer, _nodes in RS_LAYER_NODES.items():
+        for _node in _nodes:
+            _materials[_node] = _RS_MATERIALS[_layer]
 
 
 def _frame(shape, origin, ex, ey, ez):
@@ -197,11 +295,7 @@ def _node_shapes() -> dict[str, list[Part]]:
     )
     # Monitor stand is modelled directly in the assembly frame (feet Y 600..1450).
     stand = build_monitor_stand()
-    # eRacing-Lab RS ULTIMATE Gen 2 mounted under the rig (vendored rs_ultimate
-    # attach helper places both groups directly in the TK Racing Pro frame).
-    rs_nodes = rs_nodes_in_tk_frame()
-
-    return {
+    out: dict[str, list[Part]] = {
         # instance order: 0..4 = rails + crossmembers; 5,6 = side plates; 7 = top plate
         "rig_frame": [bodies[i] for i in (0, 1, 2, 3, 4)],
         "rig_crossbars": [bodies[i] for i in (8, 9)],
@@ -220,9 +314,20 @@ def _node_shapes() -> dict[str, list[Part]]:
         "cup_holder": [cup],
         "phone_holder": [phone],
         "monitor_stand": [stand],
-        "rs_bottom_assembly": list(rs_nodes[RIG_BOTTOM_ASSEMBLY_NODE]),
-        "rs_vertical_actuators": list(rs_nodes[RIG_VERTICAL_ACTUATORS_NODE]),
     }
+
+    # eRacing-Lab RS ULTIMATE Gen 2 mounted under the rig (vendored rs_ultimate @
+    # 7986ca1, offset (290, 725, -300)), split into the same 32 motion-grouped
+    # nodes as the rs-ultimate viewer so tools/motion.js drives every part.
+    for node in RS_NODE_ORDER:
+        out[node] = []
+    rs_offset = Location(tuple(float(v) for v in TK_RACING_PRO_OFFSET_MM))
+    for inst in build_rs_instances(RS, include_electronics=False, validate=True):
+        node = _rs_viewer_node(inst)
+        if node == "electronics" or node not in out:
+            raise KeyError(f"unexpected RS viewer node {node!r} for {inst.name!r}")
+        out[node].append(inst.body.moved(rs_offset))
+    return out
 
 
 def _tessellate(shapes, linear_mm: float, angular: float):

@@ -7,10 +7,10 @@ Run from the repository root:
 
 Writes under ``exports/``:
 
-* ``rs-ultimate.step``                    - full mechanical kit (46 solids)
+* ``rs-ultimate.step``                    - full mechanical kit (53 solids; 7 two-piece actuators)
 * ``rs-ultimate-platform.step``           - aluminium extrusion platform only (19 solids)
-* ``rs-ultimate-with-electronics.step``   - mechanical kit + controller/drivers/PSU (55 solids)
-* ``parts/<part-key>.step``               - one STEP per unique part design (20 files)
+* ``rs-ultimate-with-electronics.step``   - mechanical kit + controller/drivers/PSU (62 solids)
+* ``parts/<part-key>.step``               - one STEP per unique part design (21 files)
 * ``chassis/<preset>-overlay.step``       - cockpit base-frame overlay(s) on the upper layer
 * ``chassis/<preset>-fit.json``           - fit report(s) for the chassis presets
 * ``chassis/<preset>-on-platform.step``   - RS platform + chassis overlay (presets)

@@ -11,27 +11,32 @@ side rails at X 0..40 and 540..580, three 500 mm 40120 crossmembers).
 The RS ULTIMATE is in the centred frame of :mod:`rs_ultimate.params`.  In the
 mounted configuration the cockpit's 40-series base frame is clamped alongside
 the four vertical RS actuators (which stand on the suspension pucks at the
-platform corners), with its underside 50 mm above the E-rail tops:
+platform corners), with its underside at RS Z 300 mm (130 mm above the E-rail
+tops):
 
-* RS origin maps to TK frame **(290, 725, -220)** - the base-frame centreline
+* RS origin maps to TK frame **(290, 725, -300)** - the base-frame centreline
   (X = 290, Y = 725) with the rig base-frame underside (rig Z = 0) at
-  RS Z = 220;
+  RS Z = 300;
 * the rig base frame is carried by the vertical actuators, not resting on the
-  platform: its side rails (X 0..40 / 540..580, Y 0..1450, rig Z 0..120) run
-  alongside the actuator bodies (actuators span rig Z -20..560).  The 50 mm
-  gap under the base frame (rig Z 0..-50) clears the highest bottom-assembly
-  part, the surge actuator/mount block top at RS Z 214 (rig Z -6): at the
-  "resting on the E rails" height (offset Z = -170) the rig's middle
-  crossmember would cut through the surge actuator by ~49 cm3.  The rig side
-  rails sit directly above the E rails' outer bands (RS X +/-250..290, top at
-  RS Z 170 = rig Z -50), matching the ``tk-racing-pro`` chassis overlay preset
-  in X/Y;
+  platform: its side rails (X 0..40 / 540..580, Y 0..1450, rig Z 0..120 = RS
+  Z 300..420) run alongside and overlap the actuator bodies (actuators span
+  rig Z -100..480 = RS Z 200..780; the frame overlaps the front cap/body from
+  RS 318 to 420).  The 300 mm mounting height clears the full heave / pitch /
+  roll envelope: the pucks top out at RS 200, heave -75 lowers the frame to
+  225 mm, and the tilted 40120 frame (its rear/front crossmembers reach
+  Y +/-725, beyond the +/-510 actuator row) still keeps at least ~25 mm to the
+  pucks / E rails at every spacing and pose.  The earlier 220 mm position
+  (50 mm above the E rails) failed by ~55 mm at full lean + heave;
+  at the "resting on the E rails" height (offset Z = -170) the rig's middle
+  crossmember would cut through the surge actuator.  The rig side rails sit
+  directly above the E rails' outer bands (RS X +/-250..290, top at RS Z 170 =
+  rig Z -130), matching the ``tk-racing-pro`` chassis overlay preset in X/Y;
 * the four vertical RS actuators at RS (+/-376, +/-510) land at TK frame
   (-86, 215), (666, 215), (-86, 1235) and (666, 1235): outboard of the base
   side rails with a 46 mm body gap (one eRacing-Lab 40 mm universal spacer);
-* vertical actuators span rig Z -20..560 (RS Z 200..780); the aluminium
-  platform spans rig Z -220..-50 and the TL/Surge hardware stays below rig
-  Z -6.  Checked by boolean intersection: no RS body overlaps any TK Racing
+* vertical actuators span rig Z -100..480 (RS Z 200..780); the aluminium
+  platform spans rig Z -300..-130 and the TL/Surge hardware stays below rig
+  Z -84.  Checked by boolean intersection: no RS body overlaps any TK Racing
   Pro rig node (rig frame, uprights, wheel mount, side arm, seat rails, PC
   shelf, keyboard/mouse tray, cup/phone holder, monitor stand).
 
@@ -39,12 +44,14 @@ platform corners), with its underside 50 mm above the E-rail tops:
 ``tk-racing-pro``:
 
 ``rs_vertical_actuators``
-    the four vertical RS actuators (80 x 80 x 580 mm each);
+    the four vertical RS actuators, each now two solids (cylinder assembly +
+    piston rod with conical foot): 8 solids;
 ``rs_bottom_assembly``
     everything else in the mechanical kit: the 11-extrusion aluminium platform
     with its 8 corner brackets, sliding plates, slick tyres, suspension pucks,
-    Omni Pod, pivot bridge, the 2 Traction-Loss + 1 Surge actuators and their
-    clamps (42 solids).  Electronics are not included.
+    Omni Pod, pivot bridge, the 2 Traction-Loss + 1 Surge actuators (each a
+    cylinder assembly + piston rod) and their clamps (45 solids).  Electronics
+    are not included.
 """
 from __future__ import annotations
 
@@ -61,7 +68,7 @@ TK_RACING_PRO_BASE_LENGTH_MM = 1450.0
 TK_RACING_PRO_OFFSET_MM: tuple[float, float, float] = (
     TK_RACING_PRO_BASE_WIDTH_MM / 2.0,  # 290 mm: centreline across the rig
     TK_RACING_PRO_BASE_LENGTH_MM / 2.0,  # 725 mm: centreline along the rig
-    -220.0,  # rig underside 50 mm above the E-rail top (RS Z 170 + 50)
+    -RS.z_mounted_base_mm,  # rig underside at RS Z 300: clears the full motion envelope
 )
 
 #: Viewer node names used by tk-racing-pro.
@@ -96,7 +103,7 @@ def rs_nodes_in_tk_frame(
     for inst in rs_instances_in_tk_frame(p, offset_mm):
         node = (
             RIG_VERTICAL_ACTUATORS_NODE
-            if inst.part_key == "rs-actuator-vertical"
+            if inst.name.startswith("vertical-actuator")
             else RIG_BOTTOM_ASSEMBLY_NODE
         )
         nodes[node].append(inst.body)

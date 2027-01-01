@@ -18,8 +18,11 @@ First-party vendored code (not third-party):
 
 - `src/rs_ultimate/` is a synced copy of the first-party Fortney **RS ULTIMATE Gen 2**
   reference CAD package from the sibling `rs-ultimate` repository, vendored at commit
-  `be5ce5f` (geometry CERN-OHL-S-2.0, Python scripts/tests GPL-3.0-only; no third-party
+  `7986ca1` (geometry CERN-OHL-S-2.0, Python scripts/tests GPL-3.0-only; no third-party
   code added beyond the shared dependencies listed above). It is used only by
   `tools/generate_viewer_models.py` to show the RS ULTIMATE mounted under the rig.
+- `tools/motion.js` is the 6-DOF motion / actuator-spacing driver from the sibling
+  `rs-ultimate` repository at commit `7986ca1`, adapted to the TK Racing Pro frame
+  (GPL-3.0-only).
 
 Add a row here with source and license before adding any third-party CAD, images or code.

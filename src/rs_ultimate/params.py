@@ -153,6 +153,13 @@ class RSParams:
     z_d_top_mm: float = 130.0  # "130 mm" in the official side view
     z_e_top_mm: float = 170.0
     z_puck_top_mm: float = 200.0
+    # Mounted cockpit base-frame underside (RS Z): the base frame is clamped along the
+    # vertical actuator bodies instead of resting just above the platform.  At 300 mm it
+    # overlaps the actuator front cap/body (RS 318..780) and the rigid frame keeps at least
+    # ~25 mm clearance to the pucks (top RS 200) and E rails through the whole heave /
+    # pitch / roll envelope (heave -75 lowers the underside to 225 mm before tilt; checked
+    # with the actual 40120 frame and the 6-DOF kinematics over the spacing range).
+    z_mounted_base_mm: float = 300.0
 
     # --- pivot bridge / Omni Pod -----------------------------------------
     bridge_length_x_mm: float = 460.0
@@ -167,15 +174,21 @@ class RSParams:
     actuator_stroke_mm: float = 150.0  # auxiliary RS actuators run ~100 mm
     auxiliary_stroke_mm: float = 100.0
     actuator_rod_d_mm: float = 16.0
+    # Two-piece actuator layout (rod-end centre at local z = 0, motor top at 580 m):
+    # the cylinder assembly starts at the front cap and the piston rod runs up to
+    # actuator_rod_top_z_mm, staying hidden inside the body through the stroke.
+    actuator_front_cap_z_mm: float = 118.0
+    actuator_trunnion_z_mm: float = 450.0  # motor-mount block centre (pivot axis)
+    actuator_rod_top_z_mm: float = 215.0
     vertical_actuator_count: int = 4
     horizontal_actuator_count: int = 3
 
     # --- internal actuator placement (assumed where not published) -------
     tl_axis_y_mm: float = 255.0  # TL actuators at Y = +/-255, along X
     tl_axis_z_mm: float = 82.0  # between bottom layer (40) and E rails (130)
-    surge_axis_z_mm: float = 172.0  # above the D beams (top 130) and pivot bridge (122..130)
+    surge_axis_z_mm: float = 174.0  # clears the D beams / pivot bridge (top 130): body 4 mm, mount block 2 mm
     surge_rod_end_y_mm: float = -520.0  # rod-end clevis on the front D beam
-    surge_clevis_pin_z_mm: float = 42.0  # pin height above the D-beam top
+    surge_clevis_pin_z_mm: float = 44.0  # pin height above the D-beam top (130 + 44 = 174)
 
     # --- electronics blockouts (not in the mechanical envelope) ----------
     controller_size_mm: tuple[float, float, float] = (240.0, 150.0, 62.0)
