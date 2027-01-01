@@ -20,6 +20,7 @@ EXPECTED_NODES = {
     "wheel_mount",
     "side_arm",
     "seat_rails",
+    "seat_sliders",
     "pc_shelf",
     "keyboard_tray",
     "mouse_tray",

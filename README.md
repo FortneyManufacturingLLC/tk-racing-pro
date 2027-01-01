@@ -46,11 +46,12 @@ The same file is also written to `exports/tk-racing-pro-viewer.html`.
 What you can do in it:
 
 - Switch **Colourway** between the black **Pro Rig** and the green/yellow **Elite Rig**.
-- Toggle 16 scene nodes: base frame, 4040 crossbars, wheel deck plates, uprights, wheel
-  mount plate, side arm, seat rails, computer shelf, keyboard tray, mouse tray, cup holder,
-  phone holder, bottom-mount wheel deck, triple monitor stand, and two eRacing-Lab
-  **RS ULTIMATE Gen 2** nodes mounted under the rig - **4 vertical actuators**
-  (`rs_vertical_actuators`) and **RS ULTIMATE bottom assembly** (`rs_bottom_assembly`).
+- Toggle 17 scene nodes: base frame, 4040 crossbars, wheel deck plates, uprights, wheel
+  mount plate, side arm, seat rails + pull handle, seat sliders + release levers, computer
+  shelf, keyboard tray, mouse tray, cup holder, phone holder, bottom-mount wheel deck,
+  triple monitor stand, and two eRacing-Lab **RS ULTIMATE Gen 2** nodes mounted under the
+  rig - **4 vertical actuators** (`rs_vertical_actuators`) and **RS ULTIMATE bottom
+  assembly** (`rs_bottom_assembly`).
 - Use the **presets** (Pro Rig - black, Elite Rig - green / yellow, Base only, Everything,
   Pro Rig on RS ULTIMATE Gen 2) and the **Explode** slider for a lifted view. Drag to
   orbit, scroll to zoom, PNG export.
@@ -178,7 +179,8 @@ into approximate parametric blockouts (clearly marked *not for fabrication*):
 | `build_monitor_stand()` | Elite Rig triple monitor stand (all 4080) | feet 2 x 4080 x 850 centred under the uprights, 1410 outer span; uprights 80 x 40 x 1210 on the feet (top 1250), 1250 clear between them; middle 4080 x 1250 spanning between the uprights at Z 1020..1100; centre 220 x 220 VESA plate on the beam's rear face; two tapered clamp plates traced from the plan drawing (150 wide at the beam, pivot corner 130 behind the beam, 55 outboard) - left plate on TOP (Z 1100..1106), right plate on BOTTOM (Z 1014..1020) - each clamped with 4 x 90 deg brackets at 100 mm centres; two 4080 x 580 arms, inboard end 95 mm behind the pivot corner, swung 20 deg outboard of straight back (110 deg plan angle), pivot bolts at the plate corners; outer 220 x 220 VESA 100/200 plates parallel to the arms on the driver side, centred 285 mm from the arm inboard end; envelope 1829 x 1038 x 1250 (1410 at the feet) |
 | `build_uprights()` | Pro Rig uprights (pair) | 2 x 4080 x 760, rear face 570 mm from rear, overall width 660 mm |
 | `build_side_arm()` | Side mount / wheel mount support | 4080 x 600 beam at Z centre 313 + 4040 x 153 leg + top plate |
-| `build_seat_rails()` | Seat bracket rails + pull handle | 2 x 4040 x 500 rails from the front end + brackets + U handle |
+| `build_seat_rails()` | Seat bracket rails + brackets + pull handle | 2 x 4040 x 500 rails on the base crossmembers at Z 120..160 (X 40..80, 500..540), 3 silver 90 deg brackets per rail (rear and both sides of the middle crossmember), pivot blocks at Y 440, 12 mm bent pull handle rising to a 176 mm top bar at Z 266 (top 272) |
+| `build_seat_sliders()` | Seat Slider (681983), as fitted in the Elite photos | 2 telescoping black tracks on the seat rails: 44 x 370 lower channel (Z 160..172) + 34 x 330 upper slide (Z 172..182) + hooked 9 mm release lever sweeping diagonally across the seat opening |
 | `build_pc_shelf()` | Computer Shelf (682572) | 600 x 288 mm slotted plate on two arms |
 
 `ACCESSORY_CATALOG` and `RIG_COLORWAYS` (Pro black vs Elite green/yellow) feed the
@@ -186,7 +188,7 @@ interactive viewer (`viewer.json` + `models/*.glb` + `docs/index.html`), which h
 per-node show/hide toggles.  Accessory and superstructure STEP exports go to
 `exports/accessories/`.
 
-Remaining photo-only accessories (Pista/Corsa/Varano seats, seat slider, flight-sim mounts,
+Remaining photo-only accessories (Pista/Corsa/Varano seats, seat brackets, flight-sim mounts,
 triple monitor mount) are listed in the research doc as next modeling candidates; the
 superstructure and accessory blockouts above are still approximate and need real-part
 measurement before any fabrication use.

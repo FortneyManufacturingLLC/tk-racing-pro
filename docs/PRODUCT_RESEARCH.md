@@ -148,10 +148,11 @@ Micro Center brand page snapshot listing all TK Racing items (archived 2025-03-3
 | `build_monitor_stand` | Elite dimension drawing (plan + side, 5.0 mm/px) + photos | feet 1410 outer / 1250 clear, 850 long, uprights 1250 tall, beam Z 1020..1100, arms 580 at 20 deg (110 deg) reaching 650 from the uprights, plates at Y ~660; 220 x 220 VESA 100/200 plates; model envelope 1829 x 1038 x 1250 | all 4080: 2 feet, 2 uprights (80 across X x 40 deep), middle beam 1250 between the uprights, 2 trapezoid clamp plates (left top / right bottom, pivot corner 130 behind beam) with 4 corner brackets each, 2 arms with inboard end 95 mm behind the pivot (tucks under/over the plate) and 20 deg outward sweep, 3 VESA plates (centre on the beam, outers parallel to the arms 285 mm from the arm end) |
 | `build_uprights` | Pro Rig drawing | 660 overall width, 760 height, 570 from rear end | 4080, Y = 800..880 |
 | `build_side_arm` | Pro Rig drawing | 600 mm arm, 313 mm arm centre height, 80 mm section | 4040 leg 153 mm at Y = 260..300, top plate |
-| `build_seat_rails` | Pro Rig drawing | pixel-measured 2 x 500 mm rails from the front end | brackets, handle |
+| `build_seat_rails` | Pro Rig + Elite photos (tkpro_02, tkelite_05/07) | 2 x 4040 x 500 rails on the crossmembers (Z 120..160), 12 mm handle reaching Z 272 with a 176 mm top bar | 3 silver corner brackets per rail at the rear and middle crossmember, inner-face pivot blocks at Y 440, bent pull handle |
+| `build_seat_sliders` | Elite photos (tkelite_04/05/07) + 681983 box 406 x 152 x 76 | 44 x 370 lower channel + 34 x 330 upper slide on each rail, hooked 9 mm release lever | black steel pair, one lever sweeping each way across the seat opening |
 | `build_pc_shelf` | 682572 | 600 x 288 mm shelf plate | mounting arm layout |
 
-Still photo-only (next candidates): Pista/Corsa/Varano seats, seat slider/brackets,
+Still photo-only (next candidates): Pista/Corsa/Varano seats, seat brackets,
 flight-sim arms, the steel single/triple monitor mount (682573).
 
 `ACCESSORY_CATALOG` and `RIG_COLORWAYS` in `accessories.py` carry the metadata the
@@ -165,7 +166,7 @@ build the self-contained page `docs/index.html` (and
 [`hardware-viewer`](https://github.com/FortneyManufacturingLLC/hardware-viewer):
 
 - colourway select (Pro black / Elite green-yellow);
-- per-node show/hide checkboxes for the 15 rig, superstructure and accessory nodes;
+- per-node show/hide checkboxes for the 16 rig, superstructure and accessory nodes;
 - presets (Pro Rig - black, Elite Rig - green/yellow, Base only, Everything) and an
   Explode slider;
 - orbit/zoom, view buttons, PNG export, shareable URL state.

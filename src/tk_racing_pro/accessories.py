@@ -15,6 +15,7 @@ Catalog facts and source links live in ``docs/PRODUCT_RESEARCH.md``.
 """
 from __future__ import annotations
 
+import itertools
 import math
 from dataclasses import dataclass
 
@@ -53,6 +54,33 @@ def _placed(shape, origin, ex, ey, ez):
         ex[2], ey[2], ez[2], origin[2],
     )
     return shape.moved(Location(TopLoc_Location(trsf)))
+
+
+def _rod(points, radius: float) -> list[Part]:
+    """Cylinder segments with ball joints along a polyline (bent tube / handle)."""
+    parts: list[Part] = []
+    for p0, p1 in itertools.pairwise(points):
+        d = (p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2])
+        length = math.sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2])
+        mid = ((p0[0] + p1[0]) / 2.0, (p0[1] + p1[1]) / 2.0, (p0[2] + p1[2]) / 2.0)
+        ez = (d[0] / length, d[1] / length, d[2] / length)
+        ref = (0.0, 1.0, 0.0) if abs(ez[1]) < 0.9 else (1.0, 0.0, 0.0)
+        ex = (
+            ref[1] * ez[2] - ref[2] * ez[1],
+            ref[2] * ez[0] - ref[0] * ez[2],
+            ref[0] * ez[1] - ref[1] * ez[0],
+        )
+        n = math.sqrt(ex[0] * ex[0] + ex[1] * ex[1] + ex[2] * ex[2])
+        ex = (ex[0] / n, ex[1] / n, ex[2] / n)
+        ey = (
+            ez[1] * ex[2] - ez[2] * ex[1],
+            ez[2] * ex[0] - ez[0] * ex[2],
+            ez[0] * ex[1] - ez[1] * ex[0],
+        )
+        parts.append(_placed(Cylinder(radius=radius, height=length), mid, ex, ey, ez))
+        parts.append(Sphere(radius=radius).translate(p0))
+        parts.append(Sphere(radius=radius).translate(p1))
+    return parts
 
 
 @dataclass(frozen=True)
@@ -162,9 +190,11 @@ ACCESSORY_CATALOG: tuple[AccessorySpec, ...] = (
         "TK Racing Pro Rig seat bracket rails + pull handle",
         "642626 (included)",
         "modelled (approx)",
-        "2 x 500 rails",
-        "Two 4040 x 500 seat rails (Y = 0..500) inside the base frame with mounting "
-        "brackets and a U pull handle.",
+        "2 x 500 rails, handle 272 tall",
+        "Two 4040 x 500 seat rails on the base crossmembers (Z = 120..160, X = 40..80 "
+        "and 500..540) with three silver 90 deg brackets each (rear and both sides of "
+        "the middle crossmember), pivot blocks and a bent 12 mm U pull handle arching "
+        "forward from Y = 440 to a 176 mm top bar at Z = 266.",
     ),
     AccessorySpec(
         "triple-monitor-mount",
@@ -202,9 +232,11 @@ ACCESSORY_CATALOG: tuple[AccessorySpec, ...] = (
         "seat-slider",
         "TK Racing Simulator Seat Slider",
         "681983",
-        "photo only",
-        "box 406 x 152 x 76 (published)",
-        "Universal dual-lock seat slider pair.",
+        "modelled (approx)",
+        "2 x 44 x 370 tracks (box 406 x 152 x 76)",
+        "Universal dual-lock seat slider pair: 44 x 370 lower channel (Z = 160..172) "
+        "and 34 x 330 upper slide (Z = 172..182) on each 4040 seat rail, with long "
+        "hooked release levers sweeping diagonally across the seat opening.",
     ),
     AccessorySpec(
         "seat-brackets",
@@ -593,30 +625,74 @@ def build_side_arm(
     return Compound(children=[beam, leg, plate], label="side-arm")
 
 def build_seat_rails(length_mm: float = 500.0) -> Compound:
-    """Pro Rig seat bracket rails and U pull handle, world/assembly frame.
+    """Pro Rig / Elite seat bracket rails, corner brackets and U pull handle.
 
-    Pixel-measured from the side elevation: the two 4040 rails run from the front
-    end (Y = 0) to Y = 500, X = 40..80 and 500..540, Z = 125..165, with mounting
-    blocks and a bent pull handle above them.  Approximate.
+    World/assembly frame, traced from the product photos (tkpro_02, tkelite_05/07).
+    The two 4040 x 500 seat rails sit on top of the base crossmembers at
+    Z = 120..160, X = 40..80 and 500..540, running from the rear end (Y = 0) to
+    Y = 500.  Each rail is tied to the base rail top with three silver 90-degree
+    brackets (rear crossmember plus both sides of the middle crossmember) and
+    carries a pivot block on its inner face at Y = 440.  The bent pull handle is
+    a 12 mm rod: legs rise from the pivot blocks at X = 80 / 500 to shoulders at
+    Z = 238 and a 176 mm top bar (X = 202..378) at Z = 266.
     """
     parts: list[Part] = []
-    for x0 in (40.0, 500.0):
-        rail = _placed(
-            profile_4040(length_mm),
-            (x0, length_mm, 125.0),
-            (1, 0, 0), (0, 0, 1), (0, -1, 0),
+    for side, x0 in ((-1.0, 40.0), (1.0, 500.0)):
+        parts.append(
+            _placed(
+                profile_4040(length_mm),
+                (x0, length_mm, 120.0),
+                (1, 0, 0), (0, 0, 1), (0, -1, 0),
+            )
         )
-        parts.append(rail)
-        cx = x0 + 8.0 if x0 < 290.0 else x0 + 32.0
-        for y in (60.0, length_mm - 60.0):
-            parts.append(Box(48.0, 60.0, 18.0).translate((cx, y, 121.0)))
-    # U pull handle lying above the rails
-    z = 174.0
-    parts.append(Cylinder(radius=4.0, height=340.0, rotation=(0, 90, 0)).translate((300.0, 450.0, z)))
-    for x in (130.0, 470.0):
-        parts.append(Cylinder(radius=4.0, height=80.0, rotation=(90, 0, 0)).translate((x, 410.0, z)))
-        parts.append(Sphere(radius=4.0).translate((x, 450.0, z)))
+        # silver 90-degree brackets in the corner between the base rail top and
+        # the seat rail's outer face
+        bx = 38.0 if side < 0 else 542.0  # vertical leg against the seat rail
+        hx = 23.0 if side < 0 else 557.0  # horizontal leg on the base rail top
+        for y in (62.0, 436.0, 504.0):
+            parts.append(Box(4.0, 30.0, 26.0).translate((bx, y, 133.0)))
+            parts.append(Box(34.0, 30.0, 4.0).translate((hx, y, 122.0)))
+        # pull-handle pivot block on the rail's inner face
+        px = 93.0 if side < 0 else 487.0
+        parts.append(Box(26.0, 36.0, 30.0).translate((px, 440.0, 137.0)))
+    parts.extend(
+        _rod(
+            [
+                (80.0, 440.0, 142.0),
+                (114.0, 440.0, 238.0),
+                (202.0, 440.0, 266.0),
+                (378.0, 440.0, 266.0),
+                (466.0, 440.0, 238.0),
+                (500.0, 440.0, 142.0),
+            ],
+            6.0,
+        )
+    )
     return Compound(children=parts, label="seat-rails")
+
+
+def build_seat_sliders() -> Compound:
+    """TK Racing seat slider pair with release levers (approx.), world frame.
+
+    Two telescoping black steel tracks sitting on the 4040 seat rails, as fitted
+    in the Elite Rig photos (tkelite_04/05/07): each has a 44 x 370 mm fixed
+    lower channel (Z = 160..172) and a 34 x 330 mm upper slide (Z = 172..182),
+    plus a 9 mm release rod that leaves the rear of the upper slide and sweeps
+    diagonally across the seat opening to a hooked tip on the far side.
+    """
+    parts: list[Part] = []
+    for side, xc in ((-1.0, 60.0), (1.0, 520.0)):
+        parts.append(Box(44.0, 370.0, 12.0).translate((xc, 250.0, 166.0)))
+        parts.append(Box(34.0, 330.0, 10.0).translate((xc, 245.0, 177.0)))
+        inner_x = xc - side * 20.0
+        tip_x = xc - side * 410.0
+        parts.extend(
+            _rod(
+                [(inner_x, 105.0, 177.0), (tip_x, 395.0, 177.0), (tip_x, 395.0, 152.0)],
+                4.5,
+            )
+        )
+    return Compound(children=parts, label="seat-sliders")
 
 def build_pc_shelf() -> Compound:
     """Elite-Rig computer shelf: slotted 600 x 288 mm plate on two bracket arms.
@@ -884,6 +960,7 @@ def build_accessories() -> dict[str, Part | Compound]:
         "uprights": build_uprights(),
         "side-arm": build_side_arm(),
         "seat-rails": build_seat_rails(),
+        "seat-slider": build_seat_sliders(),
         "pc-shelf": build_pc_shelf(),
     }
 
@@ -902,6 +979,7 @@ __all__ = [
     "build_pc_shelf",
     "build_phone_holder",
     "build_seat_rails",
+    "build_seat_sliders",
     "build_side_arm",
     "build_uprights",
     "build_wheel_mount_plate",

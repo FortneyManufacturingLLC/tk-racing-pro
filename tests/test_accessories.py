@@ -27,6 +27,7 @@ def test_accessory_builds_valid_geometry(key: str) -> None:
         "uprights": acc.build_uprights,
         "side-arm": acc.build_side_arm,
         "seat-rails": acc.build_seat_rails,
+        "seat-slider": acc.build_seat_sliders,
         "pc-shelf": acc.build_pc_shelf,
     }
     shape = builders[key]()
@@ -45,6 +46,14 @@ def test_published_envelope_sizes() -> None:
     assert (stand.size.X, stand.size.Y, stand.size.Z) == pytest.approx(
         (1829.35, 1037.59, 1250.0), abs=0.6
     )
+    # Rear seat hardware: 4040 rails on the crossmembers with brackets out to the
+    # base rails (X = 6..574), handle top at Z = 272, sliders on top of the rails.
+    rails = acc.build_seat_rails().bounding_box()
+    assert (rails.min.X, rails.max.X, rails.min.Y, rails.max.Y, rails.min.Z, rails.max.Z) == pytest.approx(
+        (6.0, 574.0, 0.0, 519.0, 120.0, 272.0), abs=0.6
+    )
+    sliders = acc.build_seat_sliders().bounding_box()
+    assert (sliders.min.Z, sliders.max.Z) == pytest.approx((147.5, 182.0), abs=0.6)
 
 
 def test_colorways_and_photo_links() -> None:

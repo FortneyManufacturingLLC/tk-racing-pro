@@ -111,6 +111,13 @@
       "default": true
     },
     {
+      "id": "show_seat_sliders",
+      "type": "checkbox",
+      "label": "Seat sliders + release levers",
+      "section": "Superstructure (approximate)",
+      "default": true
+    },
+    {
       "id": "show_keyboard_tray",
       "type": "checkbox",
       "label": "Keyboard tray",
@@ -242,6 +249,16 @@
       "when": {
         "finish": "pro-black",
         "show_seat_rails": true
+      },
+      "explode": 1.2
+    },
+    {
+      "id": "seat_sliders_pro-black",
+      "glb": "models/tk-racing-pro-black.glb",
+      "node": "seat_sliders",
+      "when": {
+        "finish": "pro-black",
+        "show_seat_sliders": true
       },
       "explode": 1.2
     },
@@ -386,6 +403,16 @@
       "explode": 1.2
     },
     {
+      "id": "seat_sliders_elite-green-yellow",
+      "glb": "models/tk-racing-elite-green-yellow.glb",
+      "node": "seat_sliders",
+      "when": {
+        "finish": "elite-green-yellow",
+        "show_seat_sliders": true
+      },
+      "explode": 1.2
+    },
+    {
       "id": "pc_shelf_elite-green-yellow",
       "glb": "models/tk-racing-elite-green-yellow.glb",
       "node": "pc_shelf",
@@ -511,6 +538,7 @@
         "show_wheel_mount": true,
         "show_side_arm": true,
         "show_seat_rails": true,
+        "show_seat_sliders": true,
         "show_pc_shelf": false,
         "show_keyboard_tray": true,
         "show_mouse_tray": true,
@@ -536,6 +564,7 @@
         "show_wheel_mount": true,
         "show_side_arm": true,
         "show_seat_rails": true,
+        "show_seat_sliders": true,
         "show_pc_shelf": true,
         "show_keyboard_tray": true,
         "show_mouse_tray": true,
@@ -561,6 +590,7 @@
         "show_wheel_mount": false,
         "show_side_arm": false,
         "show_seat_rails": false,
+        "show_seat_sliders": false,
         "show_pc_shelf": false,
         "show_keyboard_tray": false,
         "show_mouse_tray": false,
@@ -586,6 +616,7 @@
         "show_wheel_mount": true,
         "show_side_arm": true,
         "show_seat_rails": true,
+        "show_seat_sliders": true,
         "show_pc_shelf": true,
         "show_keyboard_tray": true,
         "show_mouse_tray": true,
@@ -611,6 +642,7 @@
         "show_wheel_mount": true,
         "show_side_arm": true,
         "show_seat_rails": true,
+        "show_seat_sliders": true,
         "show_pc_shelf": false,
         "show_keyboard_tray": true,
         "show_mouse_tray": true,

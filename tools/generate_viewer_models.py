@@ -13,7 +13,8 @@ Two GLBs are written, one per colourway, each containing the same world-placed
 nodes: ``rig_frame``, ``rig_crossbars``, ``rig_deck`` plus the
 modelled accessories ``wheel_mount``, ``bottom_mount_wheel_deck``,
 ``keyboard_tray``, ``mouse_tray``, ``cup_holder``, ``phone_holder``,
-``monitor_stand`` and the vendored eRacing-Lab RS ULTIMATE Gen 2 motion kit
+``seat_rails``, ``seat_sliders``, ``monitor_stand`` and the vendored
+eRacing-Lab RS ULTIMATE Gen 2 motion kit
 mounted underneath (``rs_bottom_assembly`` and ``rs_vertical_actuators``).
 Accessory placement is a display mock-up; see
 ``docs/PRODUCT_RESEARCH.md`` for the real product dimensions.
@@ -42,6 +43,11 @@ from pygltflib import (
     Scene,
 )
 
+from rs_ultimate.attach import (
+    RIG_BOTTOM_ASSEMBLY_NODE,
+    RIG_VERTICAL_ACTUATORS_NODE,
+    rs_nodes_in_tk_frame,
+)
 from tk_racing_pro.accessories import (
     build_bottom_mount_wheel_deck,
     build_cup_holder,
@@ -51,17 +57,13 @@ from tk_racing_pro.accessories import (
     build_pc_shelf,
     build_phone_holder,
     build_seat_rails,
+    build_seat_sliders,
     build_side_arm,
     build_uprights,
     build_wheel_mount_plate,
 )
 from tk_racing_pro.model import build_instances
 from tk_racing_pro.params import VARIANTS
-from rs_ultimate.attach import (
-    RIG_BOTTOM_ASSEMBLY_NODE,
-    RIG_VERTICAL_ACTUATORS_NODE,
-    rs_nodes_in_tk_frame,
-)
 
 ROOT = Path(__file__).resolve().parents[1]
 MODELS = ROOT / "models"
@@ -75,6 +77,7 @@ NODE_ORDER = (
     "wheel_mount",
     "side_arm",
     "seat_rails",
+    "seat_sliders",
     "pc_shelf",
     "keyboard_tray",
     "mouse_tray",
@@ -96,6 +99,7 @@ MATERIALS: dict[str, dict[str, tuple[str, tuple[float, float, float], float, flo
         "wheel_mount": ("wheel_mount_steel", (0.13, 0.14, 0.16), 0.65, 0.44),
         "side_arm": ("side_arm_black", (0.050, 0.053, 0.058), 0.78, 0.42),
         "seat_rails": ("seat_rails_black", (0.060, 0.063, 0.068), 0.70, 0.42),
+        "seat_sliders": ("seat_slider_steel", (0.040, 0.042, 0.046), 0.60, 0.45),
         "pc_shelf": ("pc_shelf_black", (0.034, 0.036, 0.041), 0.75, 0.40),
         "bottom_mount_wheel_deck": ("deck_accessory_black", (0.055, 0.058, 0.064), 0.72, 0.42),
         "keyboard_tray": ("tray_black", (0.060, 0.063, 0.069), 0.55, 0.45),
@@ -114,6 +118,7 @@ MATERIALS: dict[str, dict[str, tuple[str, tuple[float, float, float], float, flo
         "wheel_mount": ("wheel_mount_green", (0.038, 0.24, 0.095), 0.68, 0.42),
         "side_arm": ("side_arm_green", (0.032, 0.24, 0.095), 0.72, 0.40),
         "seat_rails": ("seat_rails_green", (0.040, 0.25, 0.10), 0.70, 0.42),
+        "seat_sliders": ("seat_slider_black_steel", (0.040, 0.042, 0.046), 0.60, 0.45),
         "pc_shelf": ("pc_shelf_green", (0.026, 0.21, 0.085), 0.72, 0.40),
         "bottom_mount_wheel_deck": ("deck_accessory_green", (0.040, 0.24, 0.095), 0.68, 0.42),
         "keyboard_tray": ("tray_yellow_gold", (0.86, 0.62, 0.055), 0.55, 0.40),
@@ -194,6 +199,7 @@ def _node_shapes() -> dict[str, list[Part]]:
         "wheel_mount": [wheel_mount],
         "side_arm": [build_side_arm()],
         "seat_rails": [build_seat_rails()],
+        "seat_sliders": [build_seat_sliders()],
         "pc_shelf": [build_pc_shelf()],
         "bottom_mount_wheel_deck": [bottom_deck],
         "keyboard_tray": [keyboard],
