@@ -139,7 +139,7 @@ Micro Center brand page snapshot listing all TK Racing items (archived 2025-03-3
 
 | Builder | Based on | Published dimensions used | Estimated from photo |
 |---|---|---|---|
-| `build_keyboard_tray` | 682566 | 573 x 189 mm tray, 120 mm overall bracket height | lip, bracket shape |
+| `build_keyboard_tray` | 682566 photo (keyboard_tray_zoom.jpg) | 573 x 189 x 4 flat plate, compact sloped clamp ear ~46 mm past the inboard edge and ~40 mm above the top, clamp block 44 mm below; 619 x 189 x 98 overall | no riser wall; in the viewer it sits at Z 480, X 585..1158, Y 250..439 on a 4040 post on the right side arm |
 | `build_mouse_tray` | 682569 | 300 mm width | 240 mm pad depth, bracket, screw positions |
 | `build_cup_holder` | 682567 | — | O90 x 120 cup, 40 x 100 three-hole tab |
 | `build_phone_holder` | 682568 | — | 150 x 85 cradle, knob, mounting ear |

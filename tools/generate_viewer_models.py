@@ -164,10 +164,20 @@ def _node_shapes() -> dict[str, list[Part]]:
         (290.0, 1150.0, 242.0),
         (1, 0, 0), (0, 1, 0), (0, 0, 1),
     )
-    keyboard = _frame(
-        build_keyboard_tray(),
-        (600.0, 960.0, 470.0),
-        (1, 0, 0), (0, 1, 0), (0, 0, 1),
+    # Keyboard tray over the driver's lap on the right side (Elite photos: tray at
+    # Z ~480, X 585..1158, Y 250..439).  Its corner clamp grips a short 4040 post
+    # (Z 353..480) standing on the right side-arm beam, so the tray sits on the
+    # rig instead of floating or carrying a tall riser wall.
+    keyboard = Compound(
+        children=[
+            _frame(
+                build_keyboard_tray(),
+                (585.0, 250.0, 480.0),
+                (1, 0, 0), (0, 1, 0), (0, 0, 1),
+            ),
+            Box(40.0, 40.0, 127.0).translate((580.0, 350.0, 416.5)),
+        ],
+        label="keyboard-tray",
     )
     mouse = _frame(
         build_mouse_tray(),

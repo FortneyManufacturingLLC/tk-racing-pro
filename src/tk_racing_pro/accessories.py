@@ -295,42 +295,46 @@ def build_keyboard_tray(
     overall_height_mm: float = 120.0,
     thickness_mm: float = 4.0,
 ) -> Part:
-    """Keyboard tray: 573 x 189 mm plate with a 120 mm side-mount bracket.
+    """Keyboard tray: flat 573 x 189 x 4 plate with a compact corner clamp bracket.
 
-    Published overall size: 573 W x 189 D x 120 H mm, 2.90 kg.  Tray lips and
-    bracket shape are estimated from the product photo.  Origin: lower-left corner
-    of the tray plate at Z = 0, plate top at +Z.
+    Published overall size: 573 W x 189 D x 120 H mm, 2.90 kg - the 120 mm is the
+    clamp bracket's span about the tray, not a riser wall.  Product photo
+    (keyboard_tray_zoom.jpg): a flat plate with rounded corners, two fixing
+    screws on top, and a small sloped clamp ear on the inboard end at the far
+    corner reaching ~46 mm past the tray edge and ~40 mm above the tray top,
+    with the clamp block hanging ~44 mm below the tray to grip the support
+    post/arm.  Origin: inboard-left corner of the tray plate at Z = 0, plate top
+    at +Z; the bracket is on the -X end.
     """
-    lip = 14.0
+    by = depth_mm * 0.70  # bracket sits toward the far edge, as in the photo
+    ear_reach, ear_rise = 46.0, 38.0
     with BuildPart() as bp:
         with BuildSketch(Plane.XY):
             RectangleRounded(length_mm, depth_mm, 12.0, align=(Align.MIN, Align.MIN))
         extrude(amount=thickness_mm)
-        # raised lips along the two long edges
-        with Locations((length_mm / 2.0, 4.0, thickness_mm + lip / 2.0)):
-            Box(length_mm, thickness_mm, lip)
-        with Locations((length_mm / 2.0, depth_mm - 4.0, thickness_mm + lip / 2.0)):
-            Box(length_mm, thickness_mm, lip)
-        # side-mount bracket: vertical riser at the left end + top flange
-        by = depth_mm * 0.42
-        with Locations((thickness_mm / 2.0, by, overall_height_mm / 2.0 - 2.0)):
-            Box(thickness_mm, 80.0, overall_height_mm - 4.0)
-        with Locations((-22.0, by, overall_height_mm - thickness_mm / 2.0 - 2.0)):
-            Box(48.0, 80.0, thickness_mm)
-        # two mount holes through the riser (along X)
-        for dy in (-22.0, 22.0):
-            with Locations((thickness_mm, by + dy, overall_height_mm * 0.72)):
-                Cylinder(
-                    radius=6.0,
-                    height=thickness_mm * 4.0,
-                    rotation=(0, 90, 0),
-                    mode=Mode.SUBTRACT,
-                )
+        # small upturned lip along the far edge
+        with Locations((length_mm / 2.0 + 6.0, depth_mm - 2.5, thickness_mm + 3.0)):
+            Box(length_mm - 24.0, 3.0, 6.0)
         # two fixing screws on the tray top
-        for x in (14.0, length_mm - 14.0):
-            with Locations((x, depth_mm - 16.0, thickness_mm + 3.0)):
-                Cylinder(radius=5.0, height=6.0)
-    return bp.part
+        for x in (30.0, length_mm - 30.0):
+            with Locations((x, depth_mm - 34.0, thickness_mm + 1.5)):
+                Cylinder(radius=5.0, height=3.0)
+    tray = bp.part
+    # clamp ear: sloped flat bar rising from the inboard edge at the far corner
+    with BuildPart() as eb:
+        with BuildSketch(Plane.XZ):
+            Polygon(
+                (4.0, thickness_mm),
+                (-ear_reach, thickness_mm + ear_rise),
+                (-ear_reach, thickness_mm + ear_rise + 16.0),
+                (4.0, thickness_mm + 20.0),
+                align=None,
+            )
+        extrude(amount=70.0)
+    ear = eb.part.translate((0.0, by + 35.0, 0.0))  # Plane.XZ extrudes toward -Y
+    # clamp block under the tray edge (grips the support post / arm)
+    clamp = Box(34.0, 70.0, 44.0).translate((-15.0, by, thickness_mm - 22.0))
+    return Compound(children=[tray, ear, clamp], label="keyboard-tray")
 
 
 def build_mouse_tray(

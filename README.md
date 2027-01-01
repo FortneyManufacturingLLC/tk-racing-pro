@@ -170,7 +170,7 @@ into approximate parametric blockouts (clearly marked *not for fabrication*):
 
 | Builder | Accessory / superstructure | Published dims used |
 |---|---|---|
-| `build_keyboard_tray()` | Keyboard Tray (682566), green or black | 573 x 189 mm tray, 120 mm bracket |
+| `build_keyboard_tray()` | Keyboard Tray (682566), green or black | flat 573 x 189 x 4 tray with corner clamp ear + clamp block (overall 619 x 189 x 98); mounted at Z 480 on a 4040 post on the right side arm |
 | `build_mouse_tray()` | Mouse Tray (682569), black or green | 300 mm width |
 | `build_cup_holder()` | Cup Holder (682567) | estimated O90 x 120 mm, 3-hole tab |
 | `build_phone_holder()` | Phone Holder (682568) | estimated 150 x 85 mm |
