@@ -190,11 +190,11 @@ ACCESSORY_CATALOG: tuple[AccessorySpec, ...] = (
         "TK Racing Pro Rig seat bracket rails + pull handle",
         "642626 (included)",
         "modelled (approx)",
-        "2 x 500 rails, handle 272 tall",
+        "2 x 500 rails, forward handle to Y 550",
         "Two 4040 x 500 seat rails on the base crossmembers (Z = 120..160, X = 40..80 "
         "and 500..540) with three silver 90 deg brackets each (rear and both sides of "
-        "the middle crossmember), pivot blocks and a bent 12 mm U pull handle arching "
-        "forward from Y = 440 to a 176 mm top bar at Z = 266.",
+        "the middle crossmember), pivot blocks at Y 432 and a 12 mm pull handle that "
+        "sticks 116 mm forward as a horizontal U (crossbar Y = 544, Z = 204).",
     ),
     AccessorySpec(
         "triple-monitor-mount",
@@ -630,19 +630,27 @@ def build_side_arm(
     return Compound(children=[beam, leg, plate], label="side-arm")
 
 def _seat_pull_handle_parts() -> list[Part]:
-    """Pivot blocks + 12 mm bent U pull handle at the seat rails' front end."""
+    """Pivot blocks + 12 mm forward-sticking U pull handle at the seat rails' front end.
+
+    Side and front elevations of the Pro Rig drawing (tkpro_05) and the product
+    photos (tkpro_02): the handle is not an upright arch.  It leaves the rails'
+    inner faces at Y ~ 434, Z ~ 204 and sticks 116 mm FORWARD (toward the pedals,
+    +Y) as a horizontal U - arms along +Y to Y ~ 530, chamfered corners, and a
+    crossbar at Y = 544 spanning the opening (X 82..498), with the pivot blocks
+    riding on the rail inner faces at Y 412..452.
+    """
     parts: list[Part] = []
     for px in (93.0, 487.0):
-        parts.append(Box(26.0, 36.0, 30.0).translate((px, 440.0, 137.0)))
+        parts.append(Box(26.0, 40.0, 36.0).translate((px, 432.0, 202.0)))
     parts.extend(
         _rod(
             [
-                (80.0, 440.0, 142.0),
-                (114.0, 440.0, 238.0),
-                (202.0, 440.0, 266.0),
-                (378.0, 440.0, 266.0),
-                (466.0, 440.0, 238.0),
-                (500.0, 440.0, 142.0),
+                (82.0, 434.0, 204.0),
+                (82.0, 530.0, 204.0),
+                (94.0, 544.0, 204.0),
+                (486.0, 544.0, 204.0),
+                (498.0, 530.0, 204.0),
+                (498.0, 434.0, 204.0),
             ],
             6.0,
         )
@@ -651,12 +659,14 @@ def _seat_pull_handle_parts() -> list[Part]:
 
 
 def build_seat_pull_handle() -> Compound:
-    """Seat pull handle: bent 12 mm U handle on two pivot blocks, world frame.
+    """Seat pull handle: forward-sticking 12 mm U handle on two pivot blocks.
 
     Split out of the seat rails so the viewer can show it in black steel, as it
     is on the Elite Rig photos (tkelite_02/05), instead of the rails' green.
-    Pivot blocks sit on the rails' inner faces at Y = 440; legs at X = 80 / 500
-    rise to shoulders at Z = 238 and a 176 mm top bar (X = 202..378) at Z = 266.
+    Pivot blocks on the rails' inner faces at Y = 432 (Z 184..220); the U arms
+    run along +Y at Z = 204 from Y 434 to a crossbar at Y 544 (top Z = 210), so
+    the handle projects forward past the rails' front end (Y = 500) instead of
+    standing straight up.
     """
     return Compound(children=_seat_pull_handle_parts(), label="seat-pull-handle")
 
@@ -668,10 +678,10 @@ def build_seat_rails(length_mm: float = 500.0, include_handle: bool = True) -> C
     The two 4040 x 500 seat rails sit on top of the base crossmembers at
     Z = 120..160, X = 40..80 and 500..540, running from the rear end (Y = 0) to
     Y = 500.  Each rail is tied to the base rail top with three silver 90-degree
-    brackets (rear crossmember plus both sides of the middle crossmember) and
-    carries a pivot block on its inner face at Y = 440.  The bent pull handle is
-    a 12 mm rod: legs rise from the pivot blocks at X = 80 / 500 to shoulders at
-    Z = 238 and a 176 mm top bar (X = 202..378) at Z = 266.  Pass
+    brackets (rear crossmember plus both sides of the middle crossmember).  The
+    12 mm pull handle leaves pivot blocks on the rails' inner faces at Y = 432,
+    Z = 204 and sticks FORWARD (+Y) as a horizontal U: arms to Y ~ 530, crossbar
+    at Y = 544 (top Z = 210), i.e. 116 mm past the rails' front end.  Pass
     ``include_handle=False`` for the rails + brackets only (the viewer puts the
     handle in the black ``seat_sliders`` node with the slider hardware).
     """

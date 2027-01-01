@@ -50,7 +50,7 @@ def test_published_envelope_sizes() -> None:
     # base rails (X = 6..574), handle top at Z = 272, sliders on top of the rails.
     rails = acc.build_seat_rails().bounding_box()
     assert (rails.min.X, rails.max.X, rails.min.Y, rails.max.Y, rails.min.Z, rails.max.Z) == pytest.approx(
-        (6.0, 574.0, 0.0, 519.0, 120.0, 272.0), abs=0.6
+        (6.0, 574.0, 0.0, 550.0, 120.0, 220.0), abs=0.6
     )
     sliders = acc.build_seat_sliders().bounding_box()
     assert (sliders.min.Y, sliders.max.Y, sliders.min.Z, sliders.max.Z) == pytest.approx(

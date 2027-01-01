@@ -181,7 +181,7 @@ into approximate parametric blockouts (clearly marked *not for fabrication*):
 | `build_uprights()` | Pro Rig uprights (pair) | 2 x 4080 x 760, rear face 570 mm from rear, overall width 660 mm |
 | `build_side_arm()` | Side mount / wheel mount support | 4080 x 600 beam at Z centre 313 + 4040 x 153 leg + top plate |
 | `build_seat_rails()` | Seat bracket rails + brackets | 2 x 4040 x 500 rails on the base crossmembers at Z 120..160 (X 40..80, 500..540), 3 silver 90 deg brackets per rail (rear and both sides of the middle crossmember); `include_handle=True` adds the pull handle |
-| `build_seat_pull_handle()` | Seat pull handle (black steel on Elite) | pivot blocks at Y 440, 12 mm bent U rod rising to a 176 mm top bar at Z 266 (top 272); viewer shows it black in the `seat_sliders` node |
+| `build_seat_pull_handle()` | Seat pull handle (black steel on Elite) | pivot blocks on the rail inner faces at Y 432, Z 202; 12 mm U handle sticking 116 mm forward at Z 204 (arms to Y 530, chamfered corners, crossbar at Y 544, top Z 210); viewer shows it black in the `seat_sliders` node |
 | `build_seat_sliders()` | Seat Slider (681983), as fitted in the Elite photos | 2 telescoping black tracks on the seat rails: 44 x 370 lower channel (Z 160..172) + 34 x 330 upper slide (Z 172..182); one slim V-shaped release bar links both sliders' front ends (X 82..498, Y 416 bowing to 472, at track level Z ~ 164..168) |
 | `build_pc_shelf()` | Computer Shelf (682572) | 600 x 288 mm slotted plate on two arms |
 
