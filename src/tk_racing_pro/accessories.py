@@ -629,7 +629,39 @@ def build_side_arm(
             plate = plate - hole
     return Compound(children=[beam, leg, plate], label="side-arm")
 
-def build_seat_rails(length_mm: float = 500.0) -> Compound:
+def _seat_pull_handle_parts() -> list[Part]:
+    """Pivot blocks + 12 mm bent U pull handle at the seat rails' front end."""
+    parts: list[Part] = []
+    for px in (93.0, 487.0):
+        parts.append(Box(26.0, 36.0, 30.0).translate((px, 440.0, 137.0)))
+    parts.extend(
+        _rod(
+            [
+                (80.0, 440.0, 142.0),
+                (114.0, 440.0, 238.0),
+                (202.0, 440.0, 266.0),
+                (378.0, 440.0, 266.0),
+                (466.0, 440.0, 238.0),
+                (500.0, 440.0, 142.0),
+            ],
+            6.0,
+        )
+    )
+    return parts
+
+
+def build_seat_pull_handle() -> Compound:
+    """Seat pull handle: bent 12 mm U handle on two pivot blocks, world frame.
+
+    Split out of the seat rails so the viewer can show it in black steel, as it
+    is on the Elite Rig photos (tkelite_02/05), instead of the rails' green.
+    Pivot blocks sit on the rails' inner faces at Y = 440; legs at X = 80 / 500
+    rise to shoulders at Z = 238 and a 176 mm top bar (X = 202..378) at Z = 266.
+    """
+    return Compound(children=_seat_pull_handle_parts(), label="seat-pull-handle")
+
+
+def build_seat_rails(length_mm: float = 500.0, include_handle: bool = True) -> Compound:
     """Pro Rig / Elite seat bracket rails, corner brackets and U pull handle.
 
     World/assembly frame, traced from the product photos (tkpro_02, tkelite_05/07).
@@ -639,7 +671,9 @@ def build_seat_rails(length_mm: float = 500.0) -> Compound:
     brackets (rear crossmember plus both sides of the middle crossmember) and
     carries a pivot block on its inner face at Y = 440.  The bent pull handle is
     a 12 mm rod: legs rise from the pivot blocks at X = 80 / 500 to shoulders at
-    Z = 238 and a 176 mm top bar (X = 202..378) at Z = 266.
+    Z = 238 and a 176 mm top bar (X = 202..378) at Z = 266.  Pass
+    ``include_handle=False`` for the rails + brackets only (the viewer puts the
+    handle in the black ``seat_sliders`` node with the slider hardware).
     """
     parts: list[Part] = []
     for side, x0 in ((-1.0, 40.0), (1.0, 500.0)):
@@ -657,22 +691,8 @@ def build_seat_rails(length_mm: float = 500.0) -> Compound:
         for y in (62.0, 436.0, 504.0):
             parts.append(Box(4.0, 30.0, 26.0).translate((bx, y, 133.0)))
             parts.append(Box(34.0, 30.0, 4.0).translate((hx, y, 122.0)))
-        # pull-handle pivot block on the rail's inner face
-        px = 93.0 if side < 0 else 487.0
-        parts.append(Box(26.0, 36.0, 30.0).translate((px, 440.0, 137.0)))
-    parts.extend(
-        _rod(
-            [
-                (80.0, 440.0, 142.0),
-                (114.0, 440.0, 238.0),
-                (202.0, 440.0, 266.0),
-                (378.0, 440.0, 266.0),
-                (466.0, 440.0, 238.0),
-                (500.0, 440.0, 142.0),
-            ],
-            6.0,
-        )
-    )
+    if include_handle:
+        parts.extend(_seat_pull_handle_parts())
     return Compound(children=parts, label="seat-rails")
 
 
@@ -989,6 +1009,7 @@ __all__ = [
     "build_mouse_tray",
     "build_pc_shelf",
     "build_phone_holder",
+    "build_seat_pull_handle",
     "build_seat_rails",
     "build_seat_sliders",
     "build_side_arm",

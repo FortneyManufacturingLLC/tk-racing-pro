@@ -106,14 +106,14 @@
     {
       "id": "show_seat_rails",
       "type": "checkbox",
-      "label": "Seat rails + pull handle",
+      "label": "Seat rails + corner brackets",
       "section": "Superstructure (approximate)",
       "default": true
     },
     {
       "id": "show_seat_sliders",
       "type": "checkbox",
-      "label": "Seat sliders + release bar",
+      "label": "Seat sliders + release bar + pull handle",
       "section": "Superstructure (approximate)",
       "default": true
     },

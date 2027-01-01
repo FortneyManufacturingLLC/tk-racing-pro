@@ -56,6 +56,7 @@ from tk_racing_pro.accessories import (
     build_mouse_tray,
     build_pc_shelf,
     build_phone_holder,
+    build_seat_pull_handle,
     build_seat_rails,
     build_seat_sliders,
     build_side_arm,
@@ -208,8 +209,10 @@ def _node_shapes() -> dict[str, list[Part]]:
         "uprights": [build_uprights()],
         "wheel_mount": [wheel_mount],
         "side_arm": [build_side_arm()],
-        "seat_rails": [build_seat_rails()],
-        "seat_sliders": [build_seat_sliders()],
+        # The pull handle is black steel on the Elite photos, so it rides in the
+        # black seat_sliders node; the seat_rails node is the green/black rails.
+        "seat_rails": [build_seat_rails(include_handle=False)],
+        "seat_sliders": [build_seat_sliders(), build_seat_pull_handle()],
         "pc_shelf": [build_pc_shelf()],
         "bottom_mount_wheel_deck": [bottom_deck],
         "keyboard_tray": [keyboard],
