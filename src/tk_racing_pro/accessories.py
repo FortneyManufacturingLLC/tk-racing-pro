@@ -235,8 +235,9 @@ ACCESSORY_CATALOG: tuple[AccessorySpec, ...] = (
         "modelled (approx)",
         "2 x 44 x 370 tracks (box 406 x 152 x 76)",
         "Universal dual-lock seat slider pair: 44 x 370 lower channel (Z = 160..172) "
-        "and 34 x 330 upper slide (Z = 172..182) on each 4040 seat rail, with long "
-        "hooked release levers sweeping diagonally across the seat opening.",
+        "and 34 x 330 upper slide (Z = 172..182) on each 4040 seat rail, linked at "
+        "their front ends by one slim V-shaped release bar bowing forward to Y ~ 472 "
+        "at track level (Z ~ 164..168).",
     ),
     AccessorySpec(
         "seat-brackets",
@@ -676,26 +677,32 @@ def build_seat_rails(length_mm: float = 500.0) -> Compound:
 
 
 def build_seat_sliders() -> Compound:
-    """TK Racing seat slider pair with release levers (approx.), world frame.
+    """TK Racing seat slider pair with the front release bar (approx.), world frame.
 
     Two telescoping black steel tracks sitting on the 4040 seat rails, as fitted
     in the Elite Rig photos (tkelite_04/05/07): each has a 44 x 370 mm fixed
-    lower channel (Z = 160..172) and a 34 x 330 mm upper slide (Z = 172..182),
-    plus a 9 mm release rod that leaves the rear of the upper slide and sweeps
-    diagonally across the seat opening to a hooked tip on the far side.
+    lower channel (Z = 160..172) and a 34 x 330 mm upper slide (Z = 172..182).
+    The slides are released together by ONE slim 9 mm bar linking the front ends
+    of both sliders: it spans the seat opening from the inner face of one slider
+    to the other (X = 82..498) at the sliders' front end (Y ~ 420) and bows
+    gently forward to Y ~ 472 at the centre, sitting down at track level
+    (Z ~ 164..168) - nothing stands up off the sliders.
     """
     parts: list[Part] = []
-    for side, xc in ((-1.0, 60.0), (1.0, 520.0)):
+    for xc in (60.0, 520.0):
         parts.append(Box(44.0, 370.0, 12.0).translate((xc, 250.0, 166.0)))
         parts.append(Box(34.0, 330.0, 10.0).translate((xc, 245.0, 177.0)))
-        inner_x = xc - side * 20.0
-        tip_x = xc - side * 410.0
-        parts.extend(
-            _rod(
-                [(inner_x, 105.0, 177.0), (tip_x, 395.0, 177.0), (tip_x, 395.0, 152.0)],
-                4.5,
-            )
+    # V-shaped release bar joining the two sliders' front ends
+    parts.extend(
+        _rod(
+            [
+                (82.0, 416.0, 168.0),
+                (290.0, 472.0, 164.0),
+                (498.0, 416.0, 168.0),
+            ],
+            4.5,
         )
+    )
     return Compound(children=parts, label="seat-sliders")
 
 def build_pc_shelf() -> Compound:

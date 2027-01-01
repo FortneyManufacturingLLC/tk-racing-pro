@@ -113,7 +113,7 @@
     {
       "id": "show_seat_sliders",
       "type": "checkbox",
-      "label": "Seat sliders + release levers",
+      "label": "Seat sliders + release bar",
       "section": "Superstructure (approximate)",
       "default": true
     },

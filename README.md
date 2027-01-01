@@ -47,7 +47,7 @@ What you can do in it:
 
 - Switch **Colourway** between the black **Pro Rig** and the green/yellow **Elite Rig**.
 - Toggle 17 scene nodes: base frame, 4040 crossbars, wheel deck plates, uprights, wheel
-  mount plate, side arm, seat rails + pull handle, seat sliders + release levers, computer
+  mount plate, side arm, seat rails + pull handle, seat sliders + release bar, computer
   shelf, keyboard tray, mouse tray, cup holder, phone holder, bottom-mount wheel deck,
   triple monitor stand, and two eRacing-Lab **RS ULTIMATE Gen 2** nodes mounted under the
   rig - **4 vertical actuators** (`rs_vertical_actuators`) and **RS ULTIMATE bottom
@@ -180,7 +180,7 @@ into approximate parametric blockouts (clearly marked *not for fabrication*):
 | `build_uprights()` | Pro Rig uprights (pair) | 2 x 4080 x 760, rear face 570 mm from rear, overall width 660 mm |
 | `build_side_arm()` | Side mount / wheel mount support | 4080 x 600 beam at Z centre 313 + 4040 x 153 leg + top plate |
 | `build_seat_rails()` | Seat bracket rails + brackets + pull handle | 2 x 4040 x 500 rails on the base crossmembers at Z 120..160 (X 40..80, 500..540), 3 silver 90 deg brackets per rail (rear and both sides of the middle crossmember), pivot blocks at Y 440, 12 mm bent pull handle rising to a 176 mm top bar at Z 266 (top 272) |
-| `build_seat_sliders()` | Seat Slider (681983), as fitted in the Elite photos | 2 telescoping black tracks on the seat rails: 44 x 370 lower channel (Z 160..172) + 34 x 330 upper slide (Z 172..182) + hooked 9 mm release lever sweeping diagonally across the seat opening |
+| `build_seat_sliders()` | Seat Slider (681983), as fitted in the Elite photos | 2 telescoping black tracks on the seat rails: 44 x 370 lower channel (Z 160..172) + 34 x 330 upper slide (Z 172..182); one slim V-shaped release bar links both sliders' front ends (X 82..498, Y 416 bowing to 472, at track level Z ~ 164..168) |
 | `build_pc_shelf()` | Computer Shelf (682572) | 600 x 288 mm slotted plate on two arms |
 
 `ACCESSORY_CATALOG` and `RIG_COLORWAYS` (Pro black vs Elite green/yellow) feed the

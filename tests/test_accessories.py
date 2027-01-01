@@ -53,7 +53,9 @@ def test_published_envelope_sizes() -> None:
         (6.0, 574.0, 0.0, 519.0, 120.0, 272.0), abs=0.6
     )
     sliders = acc.build_seat_sliders().bounding_box()
-    assert (sliders.min.Z, sliders.max.Z) == pytest.approx((147.5, 182.0), abs=0.6)
+    assert (sliders.min.Y, sliders.max.Y, sliders.min.Z, sliders.max.Z) == pytest.approx(
+        (65.0, 476.5, 159.5, 182.0), abs=0.6
+    )
 
 
 def test_colorways_and_photo_links() -> None:
