@@ -14,4 +14,12 @@ dependencies are **not** relicensed by the first-party licenses and are not bund
 | numpy, pygltflib | GLB generation for the hardware viewer (`tools/`) | BSD-3-Clause / MIT |
 | [hardware-viewer](https://github.com/FortneyManufacturingLLC/hardware-viewer) | Shared viewer shell/engine embedded into `docs/index.html` and `exports/tk-racing-pro-viewer.html` | GPL-3.0-only (engine); brand marks all rights reserved; embedded in the viewer HTML by its own builder |
 
+First-party vendored code (not third-party):
+
+- `src/rs_ultimate/` is a synced copy of the first-party Fortney **RS ULTIMATE Gen 2**
+  reference CAD package from the sibling `rs-ultimate` repository, vendored at commit
+  `be5ce5f` (geometry CERN-OHL-S-2.0, Python scripts/tests GPL-3.0-only; no third-party
+  code added beyond the shared dependencies listed above). It is used only by
+  `tools/generate_viewer_models.py` to show the RS ULTIMATE mounted under the rig.
+
 Add a row here with source and license before adding any third-party CAD, images or code.

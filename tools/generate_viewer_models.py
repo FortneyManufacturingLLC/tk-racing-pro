@@ -12,8 +12,10 @@ Run from the repository root::
 Two GLBs are written, one per colourway, each containing the same world-placed
 nodes: ``rig_frame``, ``rig_crossbars``, ``rig_deck`` plus the
 modelled accessories ``wheel_mount``, ``bottom_mount_wheel_deck``,
-``keyboard_tray``, ``mouse_tray``, ``cup_holder``, ``phone_holder`` and
-``monitor_stand``.  Accessory placement is a display mock-up; see
+``keyboard_tray``, ``mouse_tray``, ``cup_holder``, ``phone_holder``,
+``monitor_stand`` and the vendored eRacing-Lab RS ULTIMATE Gen 2 motion kit
+mounted underneath (``rs_bottom_assembly`` and ``rs_vertical_actuators``).
+Accessory placement is a display mock-up; see
 ``docs/PRODUCT_RESEARCH.md`` for the real product dimensions.
 """
 from __future__ import annotations
@@ -55,6 +57,11 @@ from tk_racing_pro.accessories import (
 )
 from tk_racing_pro.model import build_instances
 from tk_racing_pro.params import VARIANTS
+from rs_ultimate.attach import (
+    RIG_BOTTOM_ASSEMBLY_NODE,
+    RIG_VERTICAL_ACTUATORS_NODE,
+    rs_nodes_in_tk_frame,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 MODELS = ROOT / "models"
@@ -75,6 +82,8 @@ NODE_ORDER = (
     "phone_holder",
     "bottom_mount_wheel_deck",
     "monitor_stand",
+    "rs_bottom_assembly",
+    "rs_vertical_actuators",
 )
 
 # finish -> node -> (material name, linear RGB, metallic, roughness)
@@ -94,6 +103,8 @@ MATERIALS: dict[str, dict[str, tuple[str, tuple[float, float, float], float, flo
         "cup_holder": ("cup_holder_black", (0.040, 0.042, 0.047), 0.62, 0.40),
         "phone_holder": ("phone_holder_black", (0.050, 0.052, 0.057), 0.60, 0.42),
         "monitor_stand": ("monitor_stand_black", (0.045, 0.048, 0.053), 0.78, 0.42),
+        "rs_bottom_assembly": ("rs_ultimate_black", (0.050, 0.052, 0.058), 0.70, 0.42),
+        "rs_vertical_actuators": ("rs_ultimate_red", (0.30, 0.045, 0.040), 0.62, 0.40),
     },
     "elite-green-yellow": {
         "rig_frame": ("frame_green_anodized", (0.030, 0.235, 0.095), 0.72, 0.40),
@@ -110,6 +121,8 @@ MATERIALS: dict[str, dict[str, tuple[str, tuple[float, float, float], float, flo
         "cup_holder": ("cup_holder_black", (0.040, 0.042, 0.047), 0.62, 0.40),
         "phone_holder": ("phone_holder_green", (0.035, 0.235, 0.095), 0.65, 0.42),
         "monitor_stand": ("monitor_stand_green", (0.035, 0.235, 0.095), 0.72, 0.42),
+        "rs_bottom_assembly": ("rs_ultimate_black", (0.050, 0.052, 0.058), 0.70, 0.42),
+        "rs_vertical_actuators": ("rs_ultimate_red", (0.30, 0.045, 0.040), 0.62, 0.40),
     },
 }
 
@@ -168,6 +181,9 @@ def _node_shapes() -> dict[str, list[Part]]:
     )
     # Monitor stand is modelled directly in the assembly frame (feet Y 600..1450).
     stand = build_monitor_stand()
+    # eRacing-Lab RS ULTIMATE Gen 2 mounted under the rig (vendored rs_ultimate
+    # attach helper places both groups directly in the TK Racing Pro frame).
+    rs_nodes = rs_nodes_in_tk_frame()
 
     return {
         # instance order: 0..4 = rails + crossmembers; 5,6 = side plates; 7 = top plate
@@ -185,6 +201,8 @@ def _node_shapes() -> dict[str, list[Part]]:
         "cup_holder": [cup],
         "phone_holder": [phone],
         "monitor_stand": [stand],
+        "rs_bottom_assembly": list(rs_nodes[RIG_BOTTOM_ASSEMBLY_NODE]),
+        "rs_vertical_actuators": list(rs_nodes[RIG_VERTICAL_ACTUATORS_NODE]),
     }
 
 

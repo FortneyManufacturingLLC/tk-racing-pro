@@ -19,7 +19,7 @@ dev = [
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/tk_racing_pro"]
+packages = ["src/tk_racing_pro", "src/rs_ultimate"]
 
 [tool.hatch.metadata]
 allow-direct-references = true

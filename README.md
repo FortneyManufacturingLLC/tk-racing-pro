@@ -46,11 +46,20 @@ The same file is also written to `exports/tk-racing-pro-viewer.html`.
 What you can do in it:
 
 - Switch **Colourway** between the black **Pro Rig** and the green/yellow **Elite Rig**.
-- Toggle 14 scene nodes: base frame, 4040 crossbars, wheel deck plates, uprights, wheel
+- Toggle 16 scene nodes: base frame, 4040 crossbars, wheel deck plates, uprights, wheel
   mount plate, side arm, seat rails, computer shelf, keyboard tray, mouse tray, cup holder,
-  phone holder, bottom-mount wheel deck and triple monitor stand.
-- Use the **presets** (Pro Rig - black, Elite Rig - green / yellow, Base only, Everything)
-  and the **Explode** slider for a lifted view. Drag to orbit, scroll to zoom, PNG export.
+  phone holder, bottom-mount wheel deck, triple monitor stand, and two eRacing-Lab
+  **RS ULTIMATE Gen 2** nodes mounted under the rig - **4 vertical actuators**
+  (`rs_vertical_actuators`) and **RS ULTIMATE bottom assembly** (`rs_bottom_assembly`).
+- Use the **presets** (Pro Rig - black, Elite Rig - green / yellow, Base only, Everything,
+  Pro Rig on RS ULTIMATE Gen 2) and the **Explode** slider for a lifted view. Drag to
+  orbit, scroll to zoom, PNG export.
+
+The RS ULTIMATE under-rig model is a best-effort reference blockout vendored from the
+standalone sibling repo `../rs-ultimate` at commit `be5ce5f` into `src/rs_ultimate/`
+(`rs_ultimate.attach.rs_nodes_in_tk_frame` places both node groups in the TK Racing Pro
+frame: extrusion platform + 3-DOF hardware as the bottom assembly, four vertical
+actuators separate; electronics not included).
 
 The viewer assets are `viewer.json`, `models/tk-racing-pro-black.glb` and
 `models/tk-racing-elite-green-yellow.glb`. Regenerate them with:
@@ -249,6 +258,7 @@ the wheel-deck end, +Z up, origin at the front-left-bottom corner of the base fr
 | `src/tk_racing_pro/plates.py` | The three aluminium plate builders |
 | `src/tk_racing_pro/accessories.py` | Approximate accessory + superstructure models, catalog and colourways |
 | `src/tk_racing_pro/model.py` | Placement of the ten chassis bodies + BOM |
+| `src/rs_ultimate/` | Vendored first-party RS ULTIMATE Gen 2 reference CAD package (`../rs-ultimate` @ `be5ce5f`) used by the viewer generator |
 | `src/tk_racing_pro/export.py` | Regenerates `exports/` (STEP, metrics, BOM) |
 | `tools/generate_viewer_models.py` | Builds `models/tk-racing-*.glb` from build123d for the viewer |
 | `viewer.json` | Shared hardware-viewer manifest (controls, layers, presets, explode) |

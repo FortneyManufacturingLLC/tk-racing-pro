@@ -27,6 +27,8 @@ EXPECTED_NODES = {
     "phone_holder",
     "bottom_mount_wheel_deck",
     "monitor_stand",
+    "rs_bottom_assembly",
+    "rs_vertical_actuators",
 }
 FINISHES = ("pro-black", "elite-green-yellow")
 
@@ -72,6 +74,8 @@ def test_presets_are_valid_control_values() -> None:
     controls = {c["id"]: c for c in manifest["controls"]}
     assert len(manifest["presets"]) >= 2
     for preset in manifest["presets"]:
+        assert "show_rs_vertical_actuators" in preset["controls"]
+        assert "show_rs_bottom_assembly" in preset["controls"]
         for cid, value in preset["controls"].items():
             control = controls[cid]
             if control["type"] == "select":
